@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adrián Sánchez González · Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f14;--surface:#121821;--line:#222c3a;--text:#e6edf3;--muted:#8b98a9;--accent:#3ddc97;--accent-soft:rgba(61,220,151,.12)}
+@media (prefers-color-scheme:light){:root{--bg:#f6f8fa;--surface:#fff;--line:#d8dee6;--text:#14202e;--muted:#5b6878;--accent:#0b8f5c;--accent-soft:rgba(11,143,92,.1)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{max-width:920px;margin:0 auto;padding:88px 24px 56px}
+.prompt{font-size:14px;color:var(--accent);margin:0 0 18px}
+.prompt .cur{display:inline-block;width:8px;height:15px;background:var(--accent);vertical-align:-2px;margin-left:4px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;letter-spacing:-.025em;margin:0 0 16px;font-weight:700}
+.tag{font-size:clamp(18px,2.6vw,22px);color:var(--muted);max-width:640px;margin:0 0 28px}
+.tag b{color:var(--text);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted)}
+.chips li.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+</style>
+<header class="hero">
+  <p class="prompt mono">~/adrian $ whoami<span class="cur"></span></p>
+  <h1>Adrián Sánchez González</h1>
+  <p class="tag">Estudiante de <b>Ingeniería Informática</b> apasionado por la <b>ciberseguridad</b>: me gusta atacar, investigar y defender.</p>
+  <ul class="chips">
+    <li class="on">Ciberseguridad</li><li class="on">Hacking</li><li class="on">OSINT</li><li>Análisis forense</li><li>Ciberinteligencia</li><li>Riesgos híbridos</li><li>Hack The Box</li>
+  </ul>
+</header>
+
+<style>
+section{max-width:920px;margin:0 auto;padding:44px 24px;border-top:1px solid var(--line)}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 22px;font-weight:600}
+h2::before{content:"// ";opacity:.6}
+.about p{font-size:18px;max-width:700px;margin:0 0 14px}
+.about p:last-child{margin:0}
+</style>
+<section class="about" id="sobre-mi">
+  <h2>Sobre mí</h2>
+  <p>Estudio Ingeniería Informática en la Universidad de Valladolid (campus de Segovia). Lo que más me engancha es la <b>ciberseguridad</b>: atacar para entender cómo se rompen las cosas, investigar con <b>OSINT</b> y reconstruir lo ocurrido con <b>análisis forense</b>.</p>
+  <p>También me interesan la <b>ciberinteligencia</b> y los <b>riesgos híbridos</b>: campañas dañinas que no son hackeos, pero que también hay que investigar. Voy practicando en <b>Hack The Box</b> y aprendiendo de cada área, tanto de ataque como de defensa.</p>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .k{font-size:12px;color:var(--accent);margin:0 0 10px}
+.card h3{font-size:18px;margin:0 0 8px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card .st{display:inline-block;margin-top:14px;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+</style>
+<section id="proyectos">
+  <h2>Práctica y proyectos</h2>
+  <div class="grid">
+    <article class="card">
+      <p class="k mono">Hack The Box</p>
+      <h3>Resolviendo retos</h3>
+      <p>Resolviendo retos en Hack The Box: es donde practico lo que voy aprendiendo, tanto del lado ofensivo como del defensivo.</p>
+      <span class="st">Práctica continua</span>
+    </article>
+    <article class="card">
+      <p class="k mono">Hack The Box · Forense</p>
+      <h3>«Infinity Edge» · Windows</h3>
+      <p>Reto de análisis forense sobre Windows: reconstruir lo ocurrido a partir de las evidencias del sistema.</p>
+      <span class="st">Resuelto</span>
+    </article>
+    <article class="card">
+      <p class="k mono">Tecnologías Web · PHP y MySQL</p>
+      <h3>SplitWeb</h3>
+      <p>Aplicación web de gastos compartidos: registro y login, alta y anulación de gastos, balance y liquidación. Arquitectura MVC con patrón PRG y mensajes flash.</p>
+      <span class="st">Proyecto de asignatura</span>
+    </article>
+    <article class="card">
+      <p class="k mono">Sistemas Distribuidos</p>
+      <h3>Gestión del tráfico urbano</h3>
+      <p>Trabajo final de grupo sobre cómo coordinar un sistema distribuido para gestionar el tráfico de una ciudad. Defendí una parte de la presentación oral.</p>
+      <span class="st">Memoria + defensa</span>
+    </article>
+    <article class="card">
+      <p class="k mono">Gestión de proyectos</p>
+      <h3>Plan de gestión PERTE «Los Arenales»</h3>
+      <p>Plan de gestión de un proyecto en grupo. Mi bloque en la defensa: estimación, grafo PERT y camino crítico, cronograma e hitos.</p>
+      <span class="st">Defensa oral</span>
+    </article>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.two h3{font-size:17px;margin:0 0 12px}
+.two ul{margin:0;padding:0;list-style:none}
+.two li{padding:9px 0 9px 22px;position:relative;border-bottom:1px solid var(--line);color:var(--muted)}
+.two li::before{content:">";position:absolute;left:0;color:var(--accent);font-family:'JetBrains Mono',monospace}
+.two li b{color:var(--text);font-weight:500}
+</style>
+<section id="intereses">
+  <h2>Qué me apasiona</h2>
+  <div class="two">
+    <div>
+      <h3>En ciberseguridad</h3>
+      <ul>
+        <li><b>Hacking y mentalidad ofensiva:</b> atacar para entender cómo se defiende</li>
+        <li><b>OSINT:</b> investigar con fuentes abiertas</li>
+        <li><b>Análisis forense</b> y <b>respuesta a incidentes</b></li>
+        <li><b>Ciberinteligencia y riesgos híbridos:</b> campañas dañinas, incluso las que no son hackeos</li>
+        <li><b>Retos en Hack The Box</b> para seguir practicando</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Hacia dónde voy</h3>
+      <ul>
+        <li>Hacer <b>prácticas en ciberseguridad</b> y dar el salto al sector</li>
+        <li>Seguir aprendiendo <b>ofensiva y defensa</b> sin cerrarme a una sola especialidad</li>
+        <li>Crecer en equipos donde pueda tocar <b>varias áreas</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.skills{display:flex;flex-wrap:wrap;gap:10px}
+.skills span{font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+footer{max-width:920px;margin:0 auto;padding:40px 24px 72px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style>
+<section id="areas">
+  <h2>Áreas de trabajo</h2>
+  <div class="skills">
+    <span>Hacking y ofensiva</span><span>OSINT</span><span>Análisis forense (Windows)</span><span>Ciberinteligencia y riesgos híbridos</span><span>Respuesta a incidentes</span><span>Hack The Box</span><span>Desarrollo web (PHP, MySQL, MVC)</span><span>Sistemas distribuidos</span><span>Gestión de proyectos</span>
+  </div>
+</section>
+
+<footer class="mono">© 2026 Adrián Sánchez González · Ingeniería Informática, Universidad de Valladolid (Segovia)</footer>
+
+</body>
+</html>

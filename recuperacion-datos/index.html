@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disco duro formateado por una TV LG: diagnóstico y recuperación · Adrián Sánchez González</title>
+<meta name="description" content="Un disco de 2 TB que una televisión dejó aparentemente vacío: cómo diagnostiqué qué le pasó y recuperé las fotos sin tocar el original. Simulación interactiva, pistas del diagnóstico y método.">
+<meta name="theme-color" content="#05080d">
+<meta property="og:title" content="Disco duro formateado por una TV LG: diagnóstico y recuperación">
+<meta property="og:description" content="Qué le hizo la tele al disco, cómo se demuestra y cómo se recuperan los datos sin tocar el original.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Cellipse cx='32' cy='20' rx='20' ry='8' fill='none' stroke='%23a3e635' stroke-width='5'/%3E%3Cpath d='M12 20v24c0 4.4 9 8 20 8s20-3.6 20-8V20' fill='none' stroke='%23a3e635' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--bg:#05080d;--surface:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#a3e635;--ix:#60a5fa;--rc:#ff6b81;--warn:#ffb454;--vio:#c4b5fd;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 500px at 90% -10%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),radial-gradient(700px 500px at 0% 60%,color-mix(in srgb,var(--ix) 7%,transparent),transparent 60%)}
+a{color:var(--accent)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header,footer,nav,section{position:relative;z-index:1}
+::selection{background:var(--accent);color:#101a02}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 12px var(--accent)}
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
+
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,8,13,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-bottom-color:var(--line)}
+.nav .back{color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav .back b{color:var(--accent)}
+.nav ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .2s,background .2s}
+.nav a.l:hover{color:var(--text);background:var(--surface)}
+
+.hero{max-width:1000px;margin:0 auto;padding:clamp(48px,9vh,100px) 24px 40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.pills span{font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+h1{font-size:clamp(34px,6.2vw,64px);line-height:1.06;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),#d9f99d 55%,var(--ix));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{max-width:700px;font-size:clamp(16px,2vw,19px);color:var(--muted);margin:0 0 26px}
+.lead b{color:var(--text);font-weight:600}
+.notice{display:flex;gap:14px;align-items:flex-start;max-width:740px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--surface);padding:14px 18px;font-size:14.5px;color:var(--muted)}
+.notice b{color:var(--text)}
+.notice i{font-style:normal;color:var(--accent);font-size:18px;line-height:1.4}
+
+section.s{max-width:1000px;margin:0 auto;padding:56px 24px}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;font-weight:600}
+.eyebrow::before{content:"// ";opacity:.6}
+h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+.sub{color:var(--muted);max-width:660px;margin:0 0 30px;font-size:17px}
+.sub b{color:var(--text)}
+code{font-family:'JetBrains Mono',monospace;color:var(--text);background:rgba(255,255,255,.06);border-radius:6px;padding:1px 7px;font-size:.88em}
+
+.lab{border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(16px,3.5vw,30px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tab{font:600 14px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .25s}
+.tab span{font:700 12px 'JetBrains Mono',monospace;margin-right:8px;opacity:.7}
+.tab:hover{color:var(--text);transform:translateY(-2px)}
+.tab[aria-selected=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 10px 36px -14px var(--accent)}
+.mini{font:500 13px 'JetBrains Mono',monospace;color:var(--accent);background:none;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .2s}
+.mini:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+
+/* disco */
+.disk{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:0 0 14px}
+.b{aspect-ratio:1.25;border-radius:4px;background:rgba(255,255,255,.05);border:1px solid transparent;transition:background .4s,border-color .4s,opacity .4s,transform .3s}
+.b.ix{background:color-mix(in srgb,var(--ix) 70%,#000);border-color:var(--ix)}
+.b.ix.w{background:transparent;border:1px dashed var(--ix);opacity:.5}
+.b.ph{background:color-mix(in srgb,var(--accent) 55%,#000);border-color:color-mix(in srgb,var(--accent) 70%,transparent)}
+.b.ph.inv{background:rgba(255,255,255,.04);border:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);opacity:.8}
+.b.rc{background:color-mix(in srgb,var(--rc) 65%,#000);border-color:var(--rc)}
+.b.rc.lost{background:var(--rc);box-shadow:0 0 0 1px var(--rc),0 0 14px -2px var(--rc)}
+.b.ph.rec{background:var(--accent);border-color:var(--accent);box-shadow:0 0 14px -2px var(--accent);transform:scale(1.08)}
+.scn{height:3px;border-radius:2px;background:var(--line);margin:0 0 14px;overflow:hidden}
+.scn i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+.dleg{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 16px;font-size:12.5px;color:var(--muted)}
+.dleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+@media (max-width:820px){.dgrid{grid-template-columns:1fr}}
+.pnl{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);padding:18px}
+.pnl h3{margin:0 0 10px;font:600 13px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cap{font-size:15.5px;color:var(--text);margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two div{border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;color:var(--muted)}
+.two b{display:block;color:var(--text);font-size:14.5px;margin-top:3px}
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.cnt div{text-align:center;border:1px solid var(--line);border-radius:12px;padding:9px 4px;background:rgba(255,255,255,.02)}
+.cnt b{display:block;font:700 20px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.cnt span{font-size:11.5px;color:var(--muted)}
+.tip{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.tip b{color:var(--warn)}
+
+/* pistas */
+.cl{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;align-items:start}
+@media (max-width:820px){.cl{grid-template-columns:1fr}}
+.cls{display:grid;gap:8px}
+.cls button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--muted);font:500 14.5px Inter,sans-serif;cursor:pointer;transition:all .2s}
+.cls button:hover{color:var(--text);transform:translateX(3px)}
+.cls button[aria-pressed=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.cdet{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);padding:22px;position:sticky;top:76px;animation:fadeup .35s both}
+@media (max-width:820px){.cdet{position:static}}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cdet h3{margin:0 0 10px;font-size:19px;line-height:1.3}
+.cdet p{margin:0;color:var(--text);font-size:15px}
+.badge{display:inline-block;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 11px;margin:0 0 12px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+
+/* hex */
+.hx{font:500 14px/1.9 'JetBrains Mono',monospace;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.35);padding:16px 18px;overflow-x:auto;white-space:pre-wrap;word-spacing:.35em;color:var(--muted);margin:0 0 14px}
+.hx .sg{color:#101a02;background:var(--accent);border-radius:4px;padding:1px 3px;font-weight:700}
+.hx .dm{opacity:.55}
+.hxt{color:var(--text);font-size:15px;margin:0}
+
+/* método */
+.step{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:clamp(18px,3vw,28px);animation:fadeup .35s both}
+.step h3{margin:0 0 16px;font-size:22px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.cols div{border-left:2px solid var(--c);padding:2px 0 2px 14px}
+.cols h4{margin:0 0 4px;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.cols p{margin:0;font-size:15px;color:var(--text)}
+.prog{display:flex;gap:6px;margin:0 0 18px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.prog i.on{background:var(--accent)}
+
+/* calculadora */
+.cv{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:820px){.cv{grid-template-columns:1fr}}
+.pnl label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 6px}
+.pnl label:first-of-type{margin-top:0}
+.pnl input[type=number]{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font:500 15px 'JetBrains Mono',monospace}
+.pnl input[type=range]{width:100%;accent-color:var(--accent)}
+.out{display:grid;gap:8px}
+.out div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:rgba(255,255,255,.02);font-size:14px;color:var(--muted)}
+.out b{font:600 15px 'JetBrains Mono',monospace;color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.out div.u{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.out div.u b{color:var(--accent)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .25s,transform .25s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 18%,transparent),transparent 60%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card .n{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);margin:0 0 8px}
+.card h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools span{font:500 14px 'JetBrains Mono',monospace;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 15px;transition:all .2s}
+.tools span:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#101a02;text-decoration:none;font:600 14.5px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px var(--accent)}
+.limit{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-radius:16px;background:color-mix(in srgb,var(--warn) 6%,transparent);padding:18px 22px;color:var(--muted);font-size:15px;max-width:740px}
+.limit b{color:var(--text)}
+.final{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 9%,transparent),var(--surface));padding:clamp(24px,5vw,44px);color:var(--muted)}
+.final h3{color:var(--text);margin:0 0 10px;font-size:22px}
+footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="back mono" href="../">← <b>adrian</b>.sec</a>
+  <ul>
+    <li><a class="l" href="#disco">El disco</a></li>
+    <li><a class="l" href="#pistas">Diagnóstico</a></li>
+    <li><a class="l" href="#firmas">Firmas</a></li>
+    <li><a class="l" href="#metodo">Método</a></li>
+    <li><a class="l" href="#espacio">Espacio</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="pills mono rv"><span>Recuperación de datos</span><span>PhotoRec</span><span>Autopsy</span><span>Linux (Kali)</span><span>JFS</span></div>
+  <h1 class="rv">Un disco de 2 TB que una tele dejó <em>aparentemente vacío</em></h1>
+  <p class="lead rv">Un disco con años de fotos pasó por una televisión LG y, desde entonces, en el ordenador parecía no contener nada. Diagnostiqué <b>qué le había hecho la tele</b> y recuperé las fotos <b>sin escribir nada en el disco original</b>.</p>
+  <div class="notice rv"><i>ⓘ</i><div>Son datos personales de terceros, así que aquí <b>no hay fotos ni nombres</b>: solo el diagnóstico y el método. Los esquemas son ilustrativos y no reproducen el disco real.</div></div>
+</header>
+
+<section class="s" id="disco">
+  <p class="eyebrow mono rv">Qué le pasó al disco</p>
+  <h2 class="t rv">Formatear no es<br>borrar.</h2>
+  <p class="sub rv">Recorre los cuatro momentos. Cada cuadrado representa una zona del disco: verás por qué las fotos «desaparecen» para el ordenador aunque sigan ahí, y por qué se pueden recuperar por su contenido.</p>
+  <div class="lab rv">
+    <div class="tabs" id="dt" role="tablist" aria-label="Momentos"></div>
+    <div class="disk" id="dk" aria-hidden="true"></div>
+    <div class="scn" aria-hidden="true"><i id="scan"></i></div>
+    <div class="dleg"><span><i style="background:var(--ix)"></i>índice del sistema de archivos</span><span><i style="background:var(--accent)"></i>foto</span><span><i style="background:var(--rc)"></i>grabación de la tele</span><span><i style="border:1px dashed var(--accent)"></i>foto invisible</span></div>
+    <div class="dgrid">
+      <div class="pnl"><h3>Qué pasa ahora</h3><p class="cap" id="cap"></p><div class="cnt"><div><b id="n-ph">0</b><span>fotos en el disco</span></div><div><b id="n-vi">0</b><span>visibles</span></div><div><b id="n-lo">0</b><span>pisadas</span></div><div><b id="n-re">0</b><span>recuperadas</span></div></div></div>
+      <div class="pnl"><h3>Dos puntos de vista</h3><div class="two"><div>Lo que ve el ordenador<b id="v1"></b></div><div>Lo que hay de verdad<b id="v2"></b></div></div><p class="tip"><b>Idea clave:</b> al formatear se reescribe el <i>índice</i>, no las páginas. Mientras nada las pise, las fotos siguen físicamente en el disco.</p></div>
+    </div>
+    <div style="margin-top:16px"><button class="mini" id="play" type="button">▶ reproducir</button></div>
+  </div>
+</section>
+
+<section class="s" id="pistas">
+  <p class="eyebrow mono rv">Diagnóstico</p>
+  <h2 class="t rv">Las pistas,<br>y cuánto prueba cada una.</h2>
+  <p class="sub rv">No todo lo que se ve en un disco es una prueba. Cada pista lleva su etiqueta: confirmada, probable o indicio, porque una conclusión solo es tan sólida como sus pistas más débiles.</p>
+  <div class="cl rv">
+    <div class="cls" id="cls"></div>
+    <div class="cdet" id="cdet"></div>
+  </div>
+</section>
+
+<section class="s" id="firmas">
+  <p class="eyebrow mono rv">Recuperar sin sistema de archivos</p>
+  <h2 class="t rv">Cómo se reconoce una foto<br>sin saber dónde está.</h2>
+  <p class="sub rv">Cuando el índice ya no existe, herramientas como PhotoRec leen el disco entero y buscan <b>firmas</b>: los primeros bytes que identifican cada tipo de fichero. Elige un tipo para ver su firma.</p>
+  <div class="lab rv">
+    <div class="tabs" id="ft" role="tablist" aria-label="Tipos de fichero"></div>
+    <pre class="hx" id="hx"></pre>
+    <p class="hxt" id="hxt"></p>
+  </div>
+</section>
+
+<section class="s" id="metodo">
+  <p class="eyebrow mono rv">Método de trabajo</p>
+  <h2 class="t rv">Siete pasos,<br>sin tocar el original.</h2>
+  <div class="tabs rv" id="mt" role="tablist" aria-label="Pasos del método"></div>
+  <div class="prog rv" id="prog"></div>
+  <div class="step rv" id="step"></div>
+</section>
+
+<section class="s" id="espacio">
+  <p class="eyebrow mono rv">Planificar el espacio</p>
+  <h2 class="t rv">Regla de tres<br>antes de comprometerte.</h2>
+  <p class="sub rv">Recuperar un disco entero puede tardar horas y ocupar muchísimo. Se hace una prueba de 15 a 20 minutos, se mide lo que ocupa lo recuperado y se estima el total. Valores de ejemplo.</p>
+  <div class="cv rv">
+    <div class="pnl">
+      <h3>Tus mediciones</h3>
+      <label for="sec">Sector por el que va la lectura</label>
+      <input id="sec" type="number" min="1" value="300000000">
+      <label for="tot">Sectores totales del disco</label>
+      <input id="tot" type="number" min="1" value="3907029168">
+      <label for="gb">GB ocupados por lo recuperado hasta ahora</label>
+      <input id="gb" type="number" min="0" step="0.1" value="5">
+      <label for="cl">Parte que se elimina al limpiar: <b id="clv" class="mono">30 %</b></label>
+      <input id="cl" type="range" min="0" max="90" step="5" value="30">
+    </div>
+    <div class="pnl">
+      <h3>Estimación</h3>
+      <div class="out" id="out"></div>
+      <p class="tip"><b>Por qué se limpia:</b> hay miniaturas incrustadas en otros ficheros y duplicados que no son fotos reales; y siempre se guarda en otro disco, nunca en el de origen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="trampas">
+  <p class="eyebrow mono rv">Lo que aprendí por el camino</p>
+  <h2 class="t rv">Trampas y decisiones.</h2>
+  <div class="grid" id="tr"></div>
+  <div class="limit rv" style="margin-top:22px"><b>Límites honestos.</b> Las fotos que la tele llegó a pisar no se recuperan, o salen cortadas. Los ficheros se recuperan sin nombre ni carpetas (la fecha de cada foto viene de sus metadatos). Y las grabaciones de televisión están protegidas y ligadas a esa tele: no formaban parte de lo recuperable ni se intentó saltar esa protección.</div>
+</section>
+
+<section class="s" id="stack">
+  <p class="eyebrow mono rv">Herramientas y conceptos</p>
+  <div class="tools rv"><span>PhotoRec</span><span>Autopsy</span><span>Kali Linux</span><span>diskpart</span><span>CrystalDiskInfo (SMART)</span><span>JFS</span><span>MBR y particiones</span><span>Montaje en solo lectura</span><span>File carving</span><span>EXIF</span></div>
+</section>
+
+<section class="s" id="skills">
+  <p class="eyebrow mono rv">Habilidades demostradas</p>
+  <h2 class="t rv">En diez segundos.</h2>
+  <div class="grid" id="sk"></div>
+</section>
+
+<section class="s">
+  <div class="final rv">
+    <h3>¿Quieres ver el resto de mi trabajo?</h3>
+    <p style="margin:0 0 20px">Además de recuperación y forense, practico ofensiva y OSINT, resuelvo retos en Hack The Box y doy charlas como cibercooperante de INCIBE. Busco prácticas en ciberseguridad.</p>
+    <a class="btn" href="../">Volver al portfolio →</a>
+  </div>
+</section>
+<footer class="mono"><span>© 2026 Adrián Sánchez González</span><span>Esquemas ilustrativos · sin datos personales</span></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+/* progreso, nav, aparición */
+var bar=$('#bar'),nav=$('#nav'),glow=$('#glow');
+function onScroll(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')';nav.classList.toggle('sc',h.scrollTop>10)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){glow.style.opacity=1;glow.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'}},{passive:true});
+document.addEventListener('mouseleave',function(){glow.style.opacity=0});
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08}):null;
+function reveal(el,i){if(io){el.style.transitionDelay=((i||0)%4)*60+'ms';io.observe(el)}else el.classList.add('in')}
+
+/* fondo: sectores que parpadean */
+var cv=$('#bg'),cx=cv.getContext('2d'),W,H,cells=[],S=34;
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  cells=[];var n=Math.round(Math.min(46,W*H/26000));
+  for(var i=0;i<n;i++)cells.push({x:Math.floor(Math.random()*W/S)*S,y:Math.floor(Math.random()*H/S)*S,p:Math.random()*6.28,v:.004+Math.random()*.01,a:.05+Math.random()*.09})}
+function draw(t){cx.clearRect(0,0,W,H);
+  cells.forEach(function(c){var k=reduced?.6:(Math.sin(t*c.v+c.p)*.5+.5);cx.fillStyle='rgba(163,230,53,'+(c.a*k)+')';cx.fillRect(c.x+3,c.y+3,S-6,S-8);cx.strokeStyle='rgba(163,230,53,'+(c.a*.5*k)+')';cx.strokeRect(c.x+3.5,c.y+3.5,S-7,S-9)})}
+function loop(t){if(!document.hidden)draw(t||0);requestAnimationFrame(loop)}
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();if(reduced)draw(0)},200)});
+size();if(reduced)draw(0);else requestAnimationFrame(loop);
+
+/* ---------- simulación del disco ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rng(11),N=100;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var all=[];for(var i=2;i<N;i++)all.push(i);
+var photos=shuffle(all.slice()).slice(0,34).sort(function(a,b){return a-b});
+var near=shuffle(all.filter(function(x){return x<46})).slice(0,7),far=shuffle(all.filter(function(x){return x>=46})).slice(0,3);
+var recs=near.concat(far);
+function ov(){return photos.filter(function(p){return recs.indexOf(p)>-1}).length}
+if(ov()<2){recs[0]=photos[0];recs[1]=photos[1]}
+var lostSet=photos.filter(function(p){return recs.indexOf(p)>-1});
+var dk=$('#dk'),blocks=[];
+for(var b=0;b<N;b++){var e=document.createElement('div');e.className='b';dk.appendChild(e);blocks.push(e)}
+var D=[
+ ['Antes','Un disco normal: el índice del sistema de archivos sabe dónde está cada foto, así que cualquier ordenador las muestra.','Todas las fotos y carpetas','Fotos + índice'],
+ ['La tele formatea','Al usarlo para grabar, la tele reescribe el índice con su propio formato. Las fotos no se tocan, pero nadie sabe ya dónde están.','Un disco «vacío» o sin formato','Las mismas fotos, sin índice'],
+ ['La tele graba','La tele escribe sus grabaciones y, por casualidad, pisa algunos bloques. Es una parte pequeña del disco.','Solo las grabaciones de la tele','Fotos sin pisar y algunas pisadas'],
+ ['Recuperación','Se lee el disco entero buscando la firma de cada foto. Las que nadie pisó aparecen enteras; las pisadas están perdidas.','Nada sin una herramienta de recuperación','Fotos recuperables por firma']
+];
+var dt=$('#dt'),dstep=0,scanT=null,playT=null,scanPos=0;
+D.forEach(function(d,i){var bt=document.createElement('button');bt.className='tab';bt.setAttribute('role','tab');bt.innerHTML='<span>0'+(i+1)+'</span>'+esc(d[0]);bt.addEventListener('click',function(){stopPlay();setStep(i)});dt.appendChild(bt)});
+function paintDisk(step,upto){
+  blocks.forEach(function(e,i){
+    var c='b',isP=photos.indexOf(i)>-1,isR=recs.indexOf(i)>-1,isL=lostSet.indexOf(i)>-1;
+    if(i<2)c+=' ix'+(step>=1?' w':'');
+    else if(step===0){if(isP)c+=' ph'}
+    else if(step===1){if(isP)c+=' ph inv'}
+    else if(step===2){if(isR)c+=' rc'+(isL?' lost':'');else if(isP)c+=' ph inv'}
+    else{if(isR)c+=' rc'+(isL?' lost':'');else if(isP)c+=(i<=upto?' ph rec':' ph inv')}
+    e.className=c})}
+function counts(step,upto){
+  var P=photos.length,L=lostSet.length,rec=0;
+  if(step===3)photos.forEach(function(p){if(p<=upto&&lostSet.indexOf(p)<0)rec++});
+  $('#n-ph').textContent=P;$('#n-vi').textContent=step===0?P:0;$('#n-lo').textContent=step>=2?L:0;$('#n-re').textContent=step===3?rec:0}
+function setStep(i){
+  clearInterval(scanT);dstep=i;
+  $$('.tab',dt).forEach(function(b,j){b.setAttribute('aria-selected',j===i?'true':'false')});
+  $('#cap').textContent=D[i][1];$('#v1').textContent=D[i][2];$('#v2').textContent=D[i][3];
+  $('#scan').style.width='0';
+  if(i<3){paintDisk(i,-1);counts(i,-1);return}
+  if(reduced){paintDisk(3,N);counts(3,N);$('#scan').style.width='100%';return}
+  scanPos=0;paintDisk(3,-1);counts(3,-1);
+  scanT=setInterval(function(){scanPos+=2;paintDisk(3,scanPos);counts(3,scanPos);$('#scan').style.width=Math.min(100,scanPos)+'%';if(scanPos>=N){clearInterval(scanT);$('#scan').style.width='100%'}},60)}
+function stopPlay(){clearInterval(playT);playT=null;$('#play').textContent='▶ reproducir'}
+$('#play').addEventListener('click',function(){
+  if(playT){stopPlay();return}
+  $('#play').textContent='❚❚ pausar';var k=0;setStep(0);
+  playT=setInterval(function(){k++;if(k>3){stopPlay();return}setStep(k)},k===0?2600:3200)});
+setStep(0);
+
+/* ---------- pistas ---------- */
+var C=[
+ ['Windows no monta ningún volumen','Por sí sola no dice nada: puede ser el montaje automático desactivado a propósito o un sistema de archivos que Windows no conoce. Hay que mirar más para distinguirlo.','No concluyente','var(--muted)'],
+ ['La tabla de particiones está intacta','Aparecen una partición grande y otra pequeña con sus tamaños y desplazamientos. El disco no está perdido: lo que Windows no entiende es el sistema de archivos de dentro, así que no hace falta reconstruir la tabla.','Confirmada','var(--accent)'],
+ ['Las particiones son de tipo Linux','Un disco USB normal de fotos vendría en NTFS o exFAT. Un tipo Linux, sin cabecera de Windows, indica que alguien lo reformateó con otro sistema, aquí JFS.','Confirmada','var(--accent)'],
+ ['Carpetas y ficheros propios de una tele','Al leerlo desde Linux aparecen carpetas con una cadena de vídeos, índices y miniaturas por cada grabación, y una pequeña base de datos del fabricante en la partición pequeña.','Confirmada','var(--accent)'],
+ ['Las grabaciones parecen vídeo, pero su interior es ilegible','El contenedor se identifica como vídeo, pero lo de dentro parece aleatorio. Encaja con la protección que los fabricantes aplican para que solo se reproduzcan en la tele que las grabó. Con una muestra tan pequeña no se puede asegurar al cien por cien.','Probable','var(--warn)'],
+ ['Datos de aspecto aleatorio lejos de las grabaciones','La tele solo había escrito unos pocos GB en un disco de 2 TB. Lo que hay en medio del disco apunta a contenido anterior, aunque una sola página no distingue una foto de otro dato comprimido.','Indicio','var(--vio)'],
+ ['El propietario dijo que había fotos','Es el dato de partida que justifica buscarlas. No es una prueba técnica: por eso hay que comprobarlo recuperando algo.','Dato del propietario','var(--ix)'],
+ ['PhotoRec saca ficheros con tamaño y fechas de foto','Aparecen ficheros de varios MB cuya fecha, tomada de sus metadatos, es de años distintos. Eso confirma que había fotos y que seguían en el disco pese al formateo.','Confirmada','var(--accent)']
+];
+var cls=$('#cls'),cdet=$('#cdet'),ccur=1;
+C.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.textContent=c[0];b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){ccur=i;cp()});cls.appendChild(b)});
+function cp(){$$('#cls button').forEach(function(b,i){b.setAttribute('aria-pressed',i===ccur?'true':'false')});var c=C[ccur];
+  cdet.style.animation='none';void cdet.offsetWidth;cdet.style.animation='';
+  cdet.innerHTML='<span class="badge" style="--c:'+c[3]+'">'+esc(c[2])+'</span><h3>'+esc(c[0])+'</h3><p>'+esc(c[1])+'</p>'}
+cp();
+
+/* ---------- firmas ---------- */
+function hexb(n,seed){var r=rng(seed),o=[];for(var i=0;i<n;i++)o.push(('0'+Math.floor(r()*256).toString(16)).slice(-2).toUpperCase());return o}
+function row(sig,pre,total,seed){var f=hexb(total,seed),i,o=[];for(i=0;i<total;i++){var s=null;if(i>=pre&&i<pre+sig.length)s=sig[i-pre];o.push(s!==null?'<span class="sg">'+s+'</span>':'<span class="dm">'+f[i]+'</span>')}return o.join(' ')}
+var T=[
+ ['Foto JPG',function(){return row(['FF','D8','FF'],0,24,3)},'Empieza siempre por FF D8 FF y termina con FF D9. Con eso se sabe dónde empieza y acaba una foto aunque no exista ningún índice.'],
+ ['Imagen PNG',function(){return row(['89','50','4E','47','0D','0A','1A','0A'],0,24,5)},'Los ocho primeros bytes son fijos, y el 50 4E 47 es «PNG» en ASCII.'],
+ ['Vídeo MP4 o MOV',function(){return row(['66','74','79','70'],4,24,7)},'Tras cuatro bytes de tamaño aparece «ftyp» (66 74 79 70), que identifica el contenedor.'],
+ ['Grabación de TV',function(){return '<span class="sg">47</span> '+hexb(10,9).map(function(x){return '<span class="dm">'+x+'</span>'}).join(' ')+' <span class="dm">… 181 bytes …</span> <span class="sg">47</span> '+hexb(10,13).map(function(x){return '<span class="dm">'+x+'</span>'}).join(' ')+' <span class="dm">… 181 bytes …</span> <span class="sg">47</span>'},'El byte 47 que se repite a intervalos fijos delata un flujo de vídeo de televisión. Pero el contenido entre los marcadores parecía aleatorio: protegido y ligado a la tele.']
+];
+var ft=$('#ft'),hx=$('#hx'),hxt=$('#hxt');
+T.forEach(function(t,i){var b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.textContent=t[0];b.addEventListener('click',function(){fp(i)});ft.appendChild(b)});
+function fp(i){$$('.tab',ft).forEach(function(b,j){b.setAttribute('aria-selected',j===i?'true':'false')});hx.innerHTML=T[i][1]();hxt.textContent=T[i][2]}
+fp(0);
+
+/* ---------- método ---------- */
+var M=[
+ ['Parar y no escribir','Con el disco aún desconectado: desactivar el montaje automático y ponerlo en solo lectura al conectarlo. No aceptar formatear ni inicializar.','Si Windows monta el disco puede escribir metadatos justo encima de lo que se quiere salvar.','Se hace antes de conectar, no después. Y nunca convertir el sistema de archivos: destruiría lo recuperable.'],
+ ['Comprobar la salud','Estado SMART, ruidos, desconexiones y errores de lectura.','Si el disco falla, cada lectura lo empeora: entonces toca una copia con herramientas específicas o un laboratorio.','Este disco estaba sano. Con ruidos raros, parar.'],
+ ['Mirar la tabla de particiones','Particiones, tamaños y desplazamientos con una herramienta que solo lee.','Distingue una tabla perdida (se reconstruye) de un sistema de archivos que el sistema no entiende.','Que no aparezca un volumen no significa que el disco esté roto.'],
+ ['Mirarlo con otras herramientas','Autopsy sobre el disco físico y un Linux con el volumen montado en solo lectura.','Entienden formatos que Windows no, como JFS, y permiten ver la estructura real.','Montar con solo lectura y sin reproducir el diario, además de bloquear el dispositivo.'],
+ ['Identificar quién lo usó y qué contiene','Nombres de carpetas, ficheros propios del fabricante, extensiones y cabeceras.','Decide qué es recuperable y qué está protegido o ligado a un aparato.','No inventar: si no hay información sobre un fichero, decirlo.'],
+ ['Recuperar por firma','PhotoRec sobre el disco entero, solo los tipos que interesan y guardando en otro disco.','No depende del sistema de archivos, que es justo lo que se perdió.','Los ficheros salen sin nombre ni carpetas, y nunca se guarda en el disco de origen.'],
+ ['Medir, limpiar y validar','Prueba corta, regla de tres, quitar miniaturas y duplicados, y abrir fotos reales.','Evita llenar el disco de destino y entregar basura como si fuera recuperación.','Falsos positivos: se vio un «fichero» de más de 1 GB que no era nada.']
+];
+var mt=$('#mt'),pg=$('#prog'),st=$('#step'),mcur=0;
+M.forEach(function(m,i){var b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.innerHTML='<span>0'+(i+1)+'</span>'+esc(m[0]);b.addEventListener('click',function(){mcur=i;mp()});mt.appendChild(b);var p=document.createElement('i');pg.appendChild(p)});
+function mp(){var m=M[mcur];
+  $$('.tab',mt).forEach(function(b,i){b.setAttribute('aria-selected',i===mcur?'true':'false')});
+  $$('i',pg).forEach(function(p,i){p.className=i<=mcur?'on':''});
+  st.style.animation='none';void st.offsetWidth;st.style.animation='';
+  st.innerHTML='<h3>'+(mcur+1)+'. '+esc(m[0])+'</h3><div class="cols"><div style="--c:var(--accent)"><h4>Qué hago</h4><p>'+esc(m[1])+'</p></div><div style="--c:var(--ix)"><h4>Por qué</h4><p>'+esc(m[2])+'</p></div><div style="--c:var(--warn)"><h4>Cuidado con</h4><p>'+esc(m[3])+'</p></div></div>'}
+mp();
+
+/* ---------- calculadora ---------- */
+function fmtn(n,d){return n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function calc(){
+  var s=+$('#sec').value,t=+$('#tot').value,g=+$('#gb').value,c=+$('#cl').value;$('#clv').textContent=c+' %';
+  var o=$('#out');
+  if(!(s>0&&t>0&&s<=t&&g>=0)){o.innerHTML='<div>Revisa los datos<b>el sector no puede superar el total</b></div>';return}
+  var frac=s/t,read=s*512/1e9,total=g/frac,clean=total*(1-c/100);
+  o.innerHTML='<div>Disco leído<b>'+fmtn(frac*100,1)+' %</b></div><div>Datos leídos<b>'+fmtn(read,0)+' GB</b></div><div>Ocupará sin limpiar<b>'+fmtn(total,1)+' GB</b></div><div class="u">Tras limpiar<b>'+fmtn(clean,1)+' GB</b></div>'}
+['#sec','#tot','#gb','#cl'].forEach(function(s){$(s).addEventListener('input',calc)});calc();
+
+/* ---------- tarjetas ---------- */
+var X=[['Un falso positivo de más de 1 GB','PhotoRec detectó un tipo de fichero que no existía y generó un archivo gigante. Por eso se filtran los tipos y se revisa lo que ocupa cada cosa.'],['Miniaturas que no son fotos','Muchos «JPG» pequeños son miniaturas incrustadas en otros ficheros. Las fotos reales se distinguen por su tamaño y se abren para comprobarlas.'],['No guardar nunca en el origen','Lo recuperado va siempre a otro disco con sitio de sobra: escribir en el origen pisaría datos aún recuperables.'],['Probar antes de comprometerse','Una prueba de unos 15 minutos y una regla de tres evitan lanzar horas de lectura sin saber si cabrá.'],['Sin nombres, pero con fechas','El sistema de archivos se perdió, así que no hay nombres ni carpetas; la fecha de cada foto sale de sus metadatos y sirve para ordenarlas.'],['Distinguir lo probado de lo supuesto','Que la tele formateó el disco era una hipótesis hasta que aparecieron fotos reales. Hasta entonces, se comunicó como hipótesis.']];
+var K=[['Recuperación de datos','Diagnóstico de un disco aparentemente vacío y recuperación sin tocar el original.'],['Sistemas de archivos y particiones','Tablas de particiones, diferencias entre sistemas y cómo se pierde un índice.'],['Montaje seguro en solo lectura','Evitar escribir en la evidencia o en el disco a recuperar.'],['File carving','Reconocer ficheros por su firma cuando no hay sistema de archivos.'],['Validar antes de afirmar','Etiquetar lo confirmado, lo probable y lo supuesto.'],['Comunicar con claridad','Explicar a alguien sin conocimientos qué le pasó a su disco y qué se puede esperar.']];
+function cards(host,data){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML='<p class="n mono">0'+(i+1)+'</p><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
+cards('#tr',X);cards('#sk',K);
+$$('.rv').forEach(function(el,i){reveal(el,i)});
+})();
+</script>
+</body>
+</html>

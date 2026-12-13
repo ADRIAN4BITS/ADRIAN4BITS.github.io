@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La dark web, explicada sin leyendas urbanas · Adrián Sánchez González</title>
+<meta name="description" content="Divulgación sobre la dark web: capas de internet, mitos, cómo funciona Tor, usos legítimos e ilícitos y breve historia. Sin direcciones ni guías de acceso.">
+<meta name="theme-color" content="#05080d">
+<meta property="og:title" content="La dark web, explicada sin leyendas urbanas">
+<meta property="og:description" content="Divulgación sobre la dark web: capas de internet, mitos, cómo funciona Tor, usos legítimos e ilícitos y breve historia. Sin direcciones ni guías de acceso.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Crect x='14' y='14' width='36' height='36' rx='8' fill='none' stroke='%23e879f9' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23e879f9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--bg:#05080d;--surface:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#e879f9;--ink:#1f0524;--ok:#4ade80;--warn:#ffb454;--bad:#ff6b81;--ix:#60a5fa;--vio:#c4b5fd;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 500px at 90% -10%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),radial-gradient(700px 500px at 0% 60%,color-mix(in srgb,var(--ix) 7%,transparent),transparent 60%)}
+a{color:var(--accent)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header,footer,nav,section{position:relative;z-index:1}
+::selection{background:var(--accent);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 12px var(--accent)}
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,8,13,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-bottom-color:var(--line)}
+.nav .back{color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav .back b{color:var(--accent)}
+.nav ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .2s,background .2s}
+.nav a.l:hover{color:var(--text);background:var(--surface)}
+.hero{max-width:1000px;margin:0 auto;padding:clamp(48px,9vh,100px) 24px 40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.pills span{font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+h1{font-size:clamp(34px,6.2vw,64px);line-height:1.06;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),#fff 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{max-width:700px;font-size:clamp(16px,2vw,19px);color:var(--muted);margin:0 0 26px}
+.lead b{color:var(--text);font-weight:600}
+.notice{display:flex;gap:14px;align-items:flex-start;max-width:740px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--surface);padding:14px 18px;font-size:14.5px;color:var(--muted)}
+.notice b{color:var(--text)}
+.notice i{font-style:normal;color:var(--accent);font-size:18px;line-height:1.4}
+section.s{max-width:1000px;margin:0 auto;padding:56px 24px}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;font-weight:600}
+.eyebrow::before{content:"// ";opacity:.6}
+h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+.sub{color:var(--muted);max-width:660px;margin:0 0 30px;font-size:17px}
+.sub b{color:var(--text)}
+code{font-family:'JetBrains Mono',monospace;color:var(--text);background:rgba(255,255,255,.06);border-radius:6px;padding:1px 7px;font-size:.88em;overflow-wrap:anywhere}
+.lab{border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(16px,3.5vw,30px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tab{font:600 14px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .25s}
+.tab span{font:700 12px 'JetBrains Mono',monospace;margin-right:8px;opacity:.7}
+.tab:hover{color:var(--text);transform:translateY(-2px)}
+.tab[aria-selected=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 10px 36px -14px var(--accent)}
+.mini{font:500 13px 'JetBrains Mono',monospace;color:var(--accent);background:none;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .2s}
+.mini:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.pnl{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);padding:18px;min-width:0}
+.pnl h3{margin:0 0 10px;font:600 13px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cap{font-size:15.5px;color:var(--text);margin:0}
+.tip{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.tip b{color:var(--warn)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.cl{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;align-items:start}
+@media (max-width:820px){.cl{grid-template-columns:1fr}}
+.cls{display:grid;gap:8px}
+.cls button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--muted);font:500 14.5px Inter,sans-serif;cursor:pointer;transition:all .2s}
+.cls button:hover{color:var(--text);transform:translateX(3px)}
+.cls button[aria-pressed=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.cdet{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);padding:22px;position:sticky;top:76px;animation:fadeup .35s both;min-width:0}
+@media (max-width:820px){.cdet{position:static}}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cdet h3{margin:0 0 10px;font-size:19px;line-height:1.3}
+.cdet p{margin:0 0 10px;color:var(--text);font-size:15px}
+.cdet p:last-child{margin-bottom:0}
+.cdet h4{margin:14px 0 4px;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.badge{display:inline-block;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 11px;margin:0 0 12px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.step{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:clamp(18px,3vw,28px);animation:fadeup .35s both}
+.step h3{margin:0 0 16px;font-size:22px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.cols div{border-left:2px solid var(--c);padding:2px 0 2px 14px}
+.cols h4{margin:0 0 4px;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.cols p{margin:0;font-size:15px;color:var(--text)}
+.prog{display:flex;gap:6px;margin:0 0 18px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.prog i.on{background:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .25s,transform .25s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 18%,transparent),transparent 60%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card .n{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);margin:0 0 8px}
+.card h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools span{font:500 14px 'JetBrains Mono',monospace;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 15px;transition:all .2s}
+.tools span:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--ink);text-decoration:none;font:600 14.5px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px var(--accent)}
+.btn.o{background:none;color:var(--accent)}
+.limit{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-radius:16px;background:color-mix(in srgb,var(--warn) 6%,transparent);padding:18px 22px;color:var(--muted);font-size:15px;max-width:740px}
+.limit b{color:var(--text)}
+.final{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 9%,transparent),var(--surface));padding:clamp(24px,5vw,44px);color:var(--muted)}
+.final h3{color:var(--text);margin:0 0 10px;font-size:22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad));background-size:var(--bs,300px) 100%;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.ml{display:flex;justify-content:space-between;font:500 12px 'JetBrains Mono',monospace;color:var(--muted)}
+footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+.myth{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.myth .q{font-size:17px;font-weight:700;line-height:1.3;margin:0 0 10px}
+.myth .tg{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--bad);margin:0 0 8px}
+.myth .a{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--text);font-size:14.5px}
+.myth .a .tg{color:var(--ok)}
+.myth.open .a{display:block;animation:fadeup .35s both}
+.myth .hint{font-size:12.5px;color:var(--muted)}
+.myth.open .hint{display:none}
+.lb{height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);position:relative;overflow:hidden;font:600 12.5px 'JetBrains Mono',monospace}
+.lb i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 30%,transparent);border-right:2px solid var(--accent);transition:width .5s}
+.lb span{position:relative;display:block;line-height:32px;padding:0 12px;color:var(--text)}
+.lb.off{opacity:.45}
+.rl{display:flex;align-items:center;gap:0;margin:6px 0 14px}
+.nd{flex:1 1 0;min-width:0;text-align:center;font:600 12px/1.2 'JetBrains Mono',monospace;color:var(--muted);padding:12px 2px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:all .35s}
+.nd.act{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:0 10px 34px -12px var(--accent);transform:translateY(-3px)}
+.nd.past{color:var(--text);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.cn{flex:0 0 14px;height:2px;background:var(--line)}
+.cn.on{background:var(--accent)}
+.ly{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.ly i{display:inline-block;width:26px;height:10px;border-radius:5px;background:var(--accent);transition:all .35s}
+.ly i.off{background:transparent;border:1px dashed var(--line)}
+.tw{overflow-x:auto;margin-top:14px}
+.kt{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:0}
+.kt th,.kt td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:center}
+.kt th{font:600 11.5px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.kt td:first-child,.kt th:first-child{text-align:left;color:var(--muted)}
+.kt .y{color:var(--bad);font-weight:700}.kt .n{color:var(--ok);font-weight:700}
+.kt .h{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.tag{display:inline-block;font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin:0 0 10px;border:1px solid var(--c);color:var(--c)}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="back mono" href="../">← <b>adrian</b>.sec</a>
+  <ul><li><a class="l" href="#capas">Capas</a></li><li><a class="l" href="#mitos">Mitos</a></li><li><a class="l" href="#tor">Tor</a></li><li><a class="l" href="#usos">Usos</a></li><li><a class="l" href="#redes">Redes</a></li><li><a class="l" href="#historia">Historia</a></li></ul>
+</nav>
+
+<header class="hero">
+  <div class="pills mono rv"><span>Divulgación</span><span>Tor</span><span>I2P</span><span>Freenet</span><span>Privacidad</span></div>
+  <h1 class="rv">La dark web, explicada <em>sin leyendas urbanas</em></h1>
+  <p class="lead rv">Qué es, qué no es, para qué se usa y cómo funciona el anonimato por dentro. Nace de un trabajo colaborativo de la universidad sobre la dark web, en el que me encargué de los apartados de <b>aplicaciones</b> y de <b>Tor</b>; aquí, en versión divulgativa.</p>
+  <div class="notice rv"><i>ⓘ</i><div>Es una página de <b>divulgación</b>: sin direcciones, sin nombres de mercados y sin guías de acceso. No es asesoramiento legal.</div></div>
+</header>
+
+
+<section class="s" id="capas">
+  <p class="eyebrow mono rv">Las capas de internet</p>
+  <h2 class="t rv">No es lo mismo<br>deep web que dark web.</h2>
+  <p class="sub rv">Se confunden constantemente. La diferencia no es lo legal, sino <b>cómo se accede</b> y <b>quién puede verlo</b>. Elige una capa.</p>
+  <div class="lab rv">
+    <div class="tabs" id="lt"></div>
+    <div class="two">
+      <div class="pnl"><h3>Tamaño relativo</h3><div id="lb" style="display:grid;gap:10px"></div><p class="tip">Dibujo ilustrativo: no son cifras reales, solo muestra que la dark web es una fracción pequeña.</p></div>
+      <div class="pnl"><h3 id="lh"></h3><p class="cap" id="ld"></p><p class="tip" id="le"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="mitos">
+  <p class="eyebrow mono rv">Mitos y realidades</p>
+  <h2 class="t rv">Cuatro cosas que se<br>dan por ciertas.</h2>
+  <p class="sub rv">Toca cada tarjeta para ver qué hay de verdad.</p>
+  <div class="grid" id="my"></div>
+</section>
+
+<section class="s" id="tor">
+  <p class="eyebrow mono rv">Cómo funciona</p>
+  <h2 class="t rv">Tor: ninguno de los nodos<br>sabe todo.</h2>
+  <p class="sub rv">Tor reparte la información entre tres nodos para que ninguno conozca a la vez <b>quién eres</b> y <b>a dónde vas</b>. Avanza salto a salto y mira qué sabe cada uno.</p>
+  <div class="lab rv">
+    <div class="tabs" id="ht" style="margin-bottom:14px"></div>
+    <div class="rl" id="rl"></div>
+    <div class="ly mono" id="ly"></div>
+    <div class="pnl" style="margin-top:14px"><h3 id="kh"></h3><p class="cap" id="kx"></p></div>
+    <div class="tw"><table class="kt" id="kt"></table></div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="mini" id="nx" type="button">siguiente salto ▶</button><button class="mini" id="au" type="button">▶ reproducir</button><button class="mini" id="rs" type="button">↺ reiniciar</button></div>
+    <p class="tip"><b>Servicios <code>.onion</code>:</b> cliente y servicio construyen cada uno su propio circuito hasta un punto de encuentro, así que ni el visitante ni el servidor conocen la ubicación del otro.</p>
+  </div>
+</section>
+
+<section class="s" id="usos">
+  <p class="eyebrow mono rv">Para qué se usa</p>
+  <h2 class="t rv">Una infraestructura,<br>muchos usos.</h2>
+  <p class="sub rv">La dark web no es una herramienta con un solo propósito: es una infraestructura de comunicación anónima, y sus usos dependen de quién la use.</p>
+  <div class="tabs rv" id="ut"></div>
+  <div class="grid" id="ug"></div>
+  <div class="limit rv" style="margin-top:22px"><b>Lo ilícito existe, pero no lo define.</b> Hay mercados negros, cibercrimen y estafas, y entre ellos abundan las estafas a quienes buscan precisamente eso. Que algo ocurra en una red no hace ilegal la red.</div>
+</section>
+
+<section class="s" id="redes">
+  <p class="eyebrow mono rv">Tipos de darknets</p>
+  <h2 class="t rv">Tor no es la única.</h2>
+  <div class="grid" id="rd"></div>
+</section>
+
+<section class="s" id="historia">
+  <p class="eyebrow mono rv">Breve historia</p>
+  <h2 class="t rv">De un proyecto militar<br>a una herramienta civil.</h2>
+  <div class="lab rv"><div class="cl"><div class="cls" id="hl"></div><div class="cdet" id="hd"></div></div></div>
+</section>
+
+<section class="s" id="limites">
+  <p class="eyebrow mono rv">Lo que me llevo</p>
+  <h2 class="t rv">Anonimato no es impunidad.</h2>
+  <div class="grid" id="lm"></div>
+</section>
+
+<section class="s" id="skills">
+  <p class="eyebrow mono rv">Habilidades demostradas</p>
+  <h2 class="t rv">En diez segundos.</h2>
+  <div class="grid" id="sk"></div>
+</section>
+
+<section class="s">
+  <div class="final rv">
+    <h3>¿Y cómo se usa con criterio?</h3>
+    <p style="margin:0 0 20px">Entender la teoría es la mitad. La otra mitad es el criterio al usar estas herramientas: reglas básicas de privacidad, señales de alerta y qué hacer cuando algo no debe abrirse.</p>
+    <div class="cta"><a class="btn" href="../tails-privacidad/">Privacidad y criterio con Tails →</a><a class="btn o" href="../">Volver al portfolio</a></div>
+  </div>
+</section>
+
+<footer class="mono"><span>© 2026 Adrián Sánchez González</span><span>Divulgación · sin direcciones ni guías de acceso</span></footer>
+<script>
+(function(){
+'use strict';
+
+var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+var bar=$('#bar'),nav=$('#nav'),glow=$('#glow');
+function onScroll(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')';nav.classList.toggle('sc',h.scrollTop>10)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){glow.style.opacity=1;glow.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'}},{passive:true});
+document.addEventListener('mouseleave',function(){glow.style.opacity=0});
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08}):null;
+function reveal(el,i){if(el._r)return;el._r=1;if(io){el.style.transitionDelay=((i||0)%4)*60+'ms';io.observe(el)}else el.classList.add('in')}
+function finish(){$$('.rv').forEach(function(el,i){reveal(el,i)})}
+var cv=$('#bg'),cx=cv.getContext('2d'),W,H,cells=[],S=34,RGB='232,121,249';
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  cells=[];var n=Math.round(Math.min(46,W*H/26000));
+  for(var i=0;i<n;i++)cells.push({x:Math.floor(Math.random()*W/S)*S,y:Math.floor(Math.random()*H/S)*S,p:Math.random()*6.28,v:.004+Math.random()*.01,a:.05+Math.random()*.09})}
+function draw(t){cx.clearRect(0,0,W,H);
+  cells.forEach(function(c){var k=reduced?.6:(Math.sin(t*c.v+c.p)*.5+.5);cx.fillStyle='rgba('+RGB+','+(c.a*k)+')';cx.fillRect(c.x+3,c.y+3,S-6,S-8);cx.strokeStyle='rgba('+RGB+','+(c.a*.5*k)+')';cx.strokeRect(c.x+3.5,c.y+3.5,S-7,S-9)})}
+function loop(t){if(!document.hidden)draw(t||0);requestAnimationFrame(loop)}
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();if(reduced)draw(0)},200)});
+size();if(reduced)draw(0);else requestAnimationFrame(loop);
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function tabsBuild(host,labels,cb,start){
+  labels.forEach(function(l,i){var b=document.createElement('button');b.type='button';b.className='tab';b.setAttribute('role','tab');b.innerHTML='<span>0'+(i+1)+'</span>'+esc(l);b.addEventListener('click',function(){sel(i)});host.appendChild(b)});
+  function sel(i){$$('.tab',host).forEach(function(b,j){b.setAttribute('aria-selected',j===i?'true':'false')});cb(i)}
+  sel(start||0);return sel}
+function listDetail(lh,dh,items,render,start){
+  var cur=start||0;
+  items.forEach(function(it,i){var b=document.createElement('button');b.type='button';b.textContent=it[0];b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){cur=i;show()});lh.appendChild(b)});
+  function show(){$$('button',lh).forEach(function(b,i){b.setAttribute('aria-pressed',i===cur?'true':'false')});dh.style.animation='none';void dh.offsetWidth;dh.style.animation='';dh.innerHTML=render(items[cur],cur)}
+  show();return function(i){cur=i;show()}}
+function method(tabH,progH,stepH,M){
+  M.forEach(function(){var p=document.createElement('i');progH.appendChild(p)});
+  tabsBuild(tabH,M.map(function(m){return m[0]}),function(cur){var m=M[cur];
+    $$('i',progH).forEach(function(p,i){p.className=i<=cur?'on':''});
+    stepH.style.animation='none';void stepH.offsetWidth;stepH.style.animation='';
+    stepH.innerHTML='<h3>'+(cur+1)+'. '+esc(m[0])+'</h3><div class="cols"><div style="--c:var(--accent)"><h4>Qué hago</h4><p>'+esc(m[1])+'</p></div><div style="--c:var(--ix)"><h4>Por qué</h4><p>'+esc(m[2])+'</p></div><div style="--c:var(--warn)"><h4>Cuidado con</h4><p>'+esc(m[3])+'</p></div></div>'})}
+function cards(host,data){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML='<p class="n mono">0'+(i+1)+'</p><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
+
+
+/* ---- capas ---- */
+var L=[
+ ['Web superficial','Lo que indexan los buscadores','Páginas públicas que cualquiera encuentra con un buscador: medios, tiendas, blogs, Wikipedia.','Es la parte que vemos todos los días y, aun así, la más pequeña de las tres.',14],
+ ['Deep web','Lo que existe pero no está indexado','Todo lo que está detrás de un acceso: el correo, la banca en línea, los historiales médicos, las intranets, los documentos en la nube. Es la gran mayoría de internet y es un almacén cotidiano.','No tiene nada de oscuro: simplemente no es para todo el mundo. Sin ser ilegal.',100],
+ ['Dark web','Redes superpuestas con acceso específico','Contenido que vive en darknets: redes que se superponen a internet y exigen software, configuración o autorización concretos, con el anonimato de quien accede como propiedad central.','Es una fracción pequeña de la deep web. Conviven usos legítimos e ilícitos.',4]
+];
+var lt=$('#lt'),li=0;
+tabsBuild(lt,L.map(function(x){return x[0]}),function(i){li=i;var x=L[i];
+  $('#lh').textContent=x[1];$('#ld').textContent=x[2];$('#le').textContent=x[3];
+  $$('.lb',$('#lb')).forEach(function(b,j){b.classList.toggle('off',j!==i)})},1);
+L.forEach(function(x,i){var d=document.createElement('div');d.className='lb';d.innerHTML='<i style="width:'+x[4]+'%"></i><span>'+esc(x[0])+'</span>';$('#lb').appendChild(d)});
+$$('.lb',$('#lb')).forEach(function(b,j){b.classList.toggle('off',j!==li)});
+$$('.tab',lt).forEach(function(b,j){b.addEventListener('click',function(){$$('.lb',$('#lb')).forEach(function(c,k){c.classList.toggle('off',k!==j)})})});
+
+/* ---- mitos ---- */
+var MY=[
+ ['«La deep web y la dark web son lo mismo»','No. La dark web es una pequeña porción dentro de la deep web, así que usarlas como sinónimos es incorrecto.'],
+ ['«Existen niveles secretos, como la Marianas Web»','No hay ninguna base técnica ni histórica que respalde esas «capas» más profundas. Es una leyenda urbana.'],
+ ['«Todo lo que hay en la dark web es ilegal»','Hay contenido ilícito, pero también medios de comunicación, foros, servicios de privacidad y plataformas para denunciar con seguridad. Lo que hace legal o ilegal algo es la actividad, no la plataforma.'],
+ ['«Entrar en la dark web es un delito»','En España el mero uso de Tor no está prohibido. La responsabilidad recae en lo que se hace dentro: contratar o pagar un servicio ilegal, por ejemplo. Información divulgativa, no asesoramiento legal.']
+];
+MY.forEach(function(m,i){var c=document.createElement('button');c.type='button';c.className='card myth rv';c.setAttribute('aria-expanded','false');
+  c.innerHTML='<p class="tg">Mito</p><p class="q">'+esc(m[0])+'</p><p class="hint mono">toca para ver la realidad</p><div class="a"><p class="tg">Realidad</p>'+esc(m[1])+'</div>';
+  c.addEventListener('click',function(){var o=c.classList.toggle('open');c.setAttribute('aria-expanded',o?'true':'false')});
+  c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+  $('#my').appendChild(c);reveal(c,i)});
+
+/* ---- tor ---- */
+var NL=['Tú','Entrada','Medio','Salida','Destino'],LAY=[3,2,1,0,0],hop=0,https=true,timer=null;
+var rl=$('#rl');
+NL.forEach(function(n,i){if(i){var c=document.createElement('span');c.className='cn';rl.appendChild(c)}var d=document.createElement('button');d.type='button';d.className='nd';d.textContent=n;d.addEventListener('click',function(){stopA();hop=i;drawT()});rl.appendChild(d)});
+function knowledge(i){
+  if(i===0)return ['Tú','Conoces quién eres y a dónde vas. Tu programa cifra el mensaje en tres capas, una por nodo, como las de una cebolla.'];
+  if(i===1)return ['Nodo de entrada','Ve tu dirección IP, pero no el destino ni el contenido. Quita la primera capa y se lo pasa al nodo siguiente.'];
+  if(i===2)return ['Nodo intermedio','No sabe quién eres ni a dónde vas: solo de qué nodo viene el mensaje y a cuál va. Quita la segunda capa.'];
+  if(i===3)return ['Nodo de salida','Quita la última capa. Ve el destino, pero no tu IP. '+(https?'Como la conexión usa HTTPS, solo ve el sitio, no el contenido.':'Como la conexión es HTTP sin cifrar, puede ver el contenido.')];
+  return ['Destino','Recibe una petición que parece venir del nodo de salida, no de ti. '+(https?'Con HTTPS, el contenido solo lo ven tú y el destino.':'Sin HTTPS, el contenido ha podido verse en el último tramo.')]}
+function drawT(){
+  var ns=$$('.nd',rl),cn=$$('.cn',rl);
+  ns.forEach(function(n,i){n.className='nd'+(i===hop?' act':(i<hop?' past':''))});
+  cn.forEach(function(c,i){c.className='cn'+(i<hop?' on':'')});
+  var k=knowledge(hop);$('#kh').textContent=k[0];$('#kx').textContent=k[1];
+  var ly='<span>capas de cifrado:</span>';for(var j=0;j<3;j++)ly+='<i class="'+(j<LAY[hop]?'':'off')+'"></i>';$('#ly').innerHTML=ly;
+  var yes='<td class="y">sí</td>',no='<td class="n">no</td>';
+  function cell(c,v){return v?'<td class="y'+(hop===c?' h':'')+'">sí</td>':'<td class="n'+(hop===c?' h':'')+'">no</td>'}
+  $('#kt').innerHTML='<tr><th></th><th>Entrada</th><th>Medio</th><th>Salida</th></tr>'+
+   '<tr><td>Conoce tu IP</td>'+cell(1,1)+cell(2,0)+cell(3,0)+'</tr>'+
+   '<tr><td>Conoce el destino</td>'+cell(1,0)+cell(2,0)+cell(3,1)+'</tr>'+
+   '<tr><td>Ve el contenido</td>'+cell(1,0)+cell(2,0)+cell(3,!https)+'</tr>'}
+tabsBuild($('#ht'),['Destino con HTTPS','Destino sin HTTPS'],function(i){https=i===0;drawT()},0);
+$$('.tab',$('#ht')).forEach(function(b){b.querySelector('span').remove()});
+function stopA(){if(timer){clearInterval(timer);timer=null;$('#au').textContent='▶ reproducir'}}
+$('#nx').addEventListener('click',function(){stopA();hop=(hop+1)%5;drawT()});
+$('#rs').addEventListener('click',function(){stopA();hop=0;drawT()});
+$('#au').addEventListener('click',function(){if(timer){stopA();return}$('#au').textContent='❚❚ pausar';hop=0;drawT();timer=setInterval(function(){hop++;if(hop>4){stopA();hop=4}drawT()},1700)});
+drawT();
+
+/* ---- usos ---- */
+var U=[
+ ['Privacidad y elusión de la censura','Legítimo','Acceso a medios y servicios bloqueados mediante versiones .onion, y protección frente al rastreo comercial o la vigilancia.'],
+ ['Periodismo y alertas seguras','Legítimo','Plataformas como SecureDrop o GlobaLeaks permiten a las fuentes entregar documentos a medios sin identificarse.'],
+ ['Activismo y derechos humanos','Legítimo','Comunicación de personas disidentes o en riesgo en países con represión.'],
+ ['Mensajería y compartición de archivos','Legítimo','Herramientas como OnionShare, Briar o servicios de I2P para comunicarse y compartir sin intermediarios.'],
+ ['Investigación y ciberseguridad','Institucional','Cuerpos policiales y equipos de inteligencia de amenazas observan estas redes para investigar y anticiparse.'],
+ ['Mercados negros, cibercrimen y estafas','Ilícito','Es una parte del ecosistema, con abundantes estafas, clones de otros sitios y vigilancia de las autoridades.']
+];
+var uf='Todos',COL={'Legítimo':'var(--ok)','Institucional':'var(--ix)','Ilícito':'var(--bad)'};
+function drawU(){var g=$('#ug');g.innerHTML='';U.filter(function(u){return uf==='Todos'||u[1]===uf}).forEach(function(u){var c=document.createElement('article');c.className='card';c.innerHTML='<span class="tag" style="--c:'+COL[u[1]]+'">'+esc(u[1])+'</span><h3>'+esc(u[0])+'</h3><p>'+esc(u[2])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c)})}
+var UF=['Todos','Legítimo','Institucional','Ilícito'];
+tabsBuild($('#ut'),UF,function(i){uf=UF[i];drawU()},0);
+$$('.tab',$('#ut')).forEach(function(b){b.querySelector('span').remove()});
+
+/* ---- redes ---- */
+cards('#rd',[['Tor','Enrutamiento cebolla. Permite navegar por la web normal sin revelar quién eres y alojar servicios .onion. Es la más conocida.'],['I2P','Red interna con túneles propios, pensada para servicios dentro de la propia red, con su libreta de direcciones.'],['Freenet (Hyphanet)','Almacén de datos descentralizado y resistente a la censura, entre iguales. Cambió su nombre a Hyphanet en 2023.'],['GNUnet','Marco de comunicación descentralizada entre iguales con la seguridad y la privacidad como base.']]);
+
+/* ---- historia ---- */
+var HI=[
+ ['Años 90','Enrutamiento cebolla','Investigadores del Laboratorio de Investigación Naval de EE. UU. desarrollan el enrutamiento cebolla para proteger comunicaciones.'],
+ ['2004','Diseño de Tor y servicios ocultos','Se publica el diseño de Tor de segunda generación, con los servicios ocultos. Ese año la Electronic Frontier Foundation empieza a financiar el proyecto.'],
+ ['2006','The Tor Project','Se funda la organización sin ánimo de lucro que mantiene Tor.'],
+ ['2008','Tor Browser','Empieza el desarrollo de Tor Browser, que hace la red accesible a quien no es técnico.'],
+ ['Finales de 2010','Primavera Árabe','Según el propio proyecto Tor, Tor Browser fue clave para esquivar la censura durante la Primavera Árabe.'],
+ ['2013','Cierre de Silk Road','Cae el mercado ilícito más conocido de su época, y el caso fija en la opinión pública la asociación entre dark web y delito.'],
+ ['2023','Freenet pasa a ser Hyphanet','La red Freenet cambia de nombre y pasa a llamarse Hyphanet.']
+];
+listDetail($('#hl'),$('#hd'),HI.map(function(h){return [h[0]+' · '+h[1]]}),function(it,i){var h=HI[i];return '<span class="badge" style="--c:var(--accent)">'+esc(h[0])+'</span><h3>'+esc(h[1])+'</h3><p>'+esc(h[2])+'</p>'},0);
+
+/* ---- lo que me llevo ---- */
+cards('#lm',[['Tor da anonimato, no impunidad','En los casos más conocidos, la identificación vino de errores operativos y de otras investigaciones, no de romper el cifrado de Tor.'],['El eslabón débil es el comportamiento','Iniciar sesión con cuentas personales, reutilizar alias o abrir ficheros fuera de Tor delata más que cualquier fallo técnico.'],['HTTPS sigue importando','El nodo de salida ve el tráfico que no va cifrado. Por eso se usa HTTPS también dentro de Tor.'],['Se ve que usas Tor, no qué haces','El proveedor puede ver la conexión a Tor, pero no el contenido ni los destinos. Los puentes ocultan incluso eso.'],['Muchas cosas dependen de la fuente','Las cifras y los casos cambian. Cada afirmación necesita una fuente fiable, y mejor si es el propio proyecto o un organismo oficial.'],['Legalidad y ética','Usar la herramienta no es el problema. Las acciones sí lo son, y de eso responde cada cual.']]);
+cards('#sk',[['Divulgación técnica','Explicar redes de anonimato a un público no técnico, sin tecnicismos de más.'],['Redes y criptografía aplicada','Enrutamiento cebolla, circuitos y servicios ocultos.'],['Pensamiento crítico','Separar mitos de hechos y contrastar con fuentes.'],['Redacción y fuentes','Citar según un estilo académico y comprobar cada dato.'],['Trabajo en equipo','Colaborar en una wiki de grupo, revisando y unificando criterios.'],['Responsabilidad','Hablar de temas delicados sin dar pistas para el abuso.']]);
+
+finish();
+})();
+</script>
+</body>
+</html>

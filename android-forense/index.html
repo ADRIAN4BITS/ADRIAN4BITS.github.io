@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forense de Android: de la imagen del teléfono a una conclusión defendible · Adrián Sánchez González</title>
+<meta name="description" content="Método de análisis forense de Android con Autopsy: cifrado, artefactos, fechas y límites. Sin datos del caso ni técnicas de acceso no autorizado.">
+<meta name="theme-color" content="#05080d">
+<meta property="og:title" content="Forense de Android: de la imagen del teléfono a una conclusión defendible">
+<meta property="og:description" content="Método de análisis forense de Android con Autopsy: cifrado, artefactos, fechas y límites. Sin datos del caso ni técnicas de acceso no autorizado.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Crect x='14' y='14' width='36' height='36' rx='8' fill='none' stroke='%23fb7185' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fb7185'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--bg:#05080d;--surface:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#fb7185;--ink:#1a0508;--ok:#4ade80;--warn:#ffb454;--bad:#ff6b81;--ix:#60a5fa;--vio:#c4b5fd;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 500px at 90% -10%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),radial-gradient(700px 500px at 0% 60%,color-mix(in srgb,var(--ix) 7%,transparent),transparent 60%)}
+a{color:var(--accent)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header,footer,nav,section{position:relative;z-index:1}
+::selection{background:var(--accent);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 12px var(--accent)}
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,8,13,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-bottom-color:var(--line)}
+.nav .back{color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav .back b{color:var(--accent)}
+.nav ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .2s,background .2s}
+.nav a.l:hover{color:var(--text);background:var(--surface)}
+.hero{max-width:1000px;margin:0 auto;padding:clamp(48px,9vh,100px) 24px 40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.pills span{font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+h1{font-size:clamp(34px,6.2vw,64px);line-height:1.06;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),#fff 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{max-width:700px;font-size:clamp(16px,2vw,19px);color:var(--muted);margin:0 0 26px}
+.lead b{color:var(--text);font-weight:600}
+.notice{display:flex;gap:14px;align-items:flex-start;max-width:740px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--surface);padding:14px 18px;font-size:14.5px;color:var(--muted)}
+.notice b{color:var(--text)}
+.notice i{font-style:normal;color:var(--accent);font-size:18px;line-height:1.4}
+section.s{max-width:1000px;margin:0 auto;padding:56px 24px}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;font-weight:600}
+.eyebrow::before{content:"// ";opacity:.6}
+h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+.sub{color:var(--muted);max-width:660px;margin:0 0 30px;font-size:17px}
+.sub b{color:var(--text)}
+code{font-family:'JetBrains Mono',monospace;color:var(--text);background:rgba(255,255,255,.06);border-radius:6px;padding:1px 7px;font-size:.88em;overflow-wrap:anywhere}
+.lab{border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(16px,3.5vw,30px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tab{font:600 14px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .25s}
+.tab span{font:700 12px 'JetBrains Mono',monospace;margin-right:8px;opacity:.7}
+.tab:hover{color:var(--text);transform:translateY(-2px)}
+.tab[aria-selected=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 10px 36px -14px var(--accent)}
+.mini{font:500 13px 'JetBrains Mono',monospace;color:var(--accent);background:none;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .2s}
+.mini:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.pnl{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);padding:18px;min-width:0}
+.pnl h3{margin:0 0 10px;font:600 13px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cap{font-size:15.5px;color:var(--text);margin:0}
+.tip{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.tip b{color:var(--warn)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.cl{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;align-items:start}
+@media (max-width:820px){.cl{grid-template-columns:1fr}}
+.cls{display:grid;gap:8px}
+.cls button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--muted);font:500 14.5px Inter,sans-serif;cursor:pointer;transition:all .2s}
+.cls button:hover{color:var(--text);transform:translateX(3px)}
+.cls button[aria-pressed=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.cdet{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);padding:22px;position:sticky;top:76px;animation:fadeup .35s both;min-width:0}
+@media (max-width:820px){.cdet{position:static}}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cdet h3{margin:0 0 10px;font-size:19px;line-height:1.3}
+.cdet p{margin:0 0 10px;color:var(--text);font-size:15px}
+.cdet p:last-child{margin-bottom:0}
+.cdet h4{margin:14px 0 4px;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.badge{display:inline-block;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 11px;margin:0 0 12px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.step{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:clamp(18px,3vw,28px);animation:fadeup .35s both}
+.step h3{margin:0 0 16px;font-size:22px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.cols div{border-left:2px solid var(--c);padding:2px 0 2px 14px}
+.cols h4{margin:0 0 4px;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.cols p{margin:0;font-size:15px;color:var(--text)}
+.prog{display:flex;gap:6px;margin:0 0 18px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.prog i.on{background:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .25s,transform .25s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 18%,transparent),transparent 60%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card .n{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);margin:0 0 8px}
+.card h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools span{font:500 14px 'JetBrains Mono',monospace;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 15px;transition:all .2s}
+.tools span:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--ink);text-decoration:none;font:600 14.5px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px var(--accent)}
+.btn.o{background:none;color:var(--accent)}
+.limit{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-radius:16px;background:color-mix(in srgb,var(--warn) 6%,transparent);padding:18px 22px;color:var(--muted);font-size:15px;max-width:740px}
+.limit b{color:var(--text)}
+.final{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 9%,transparent),var(--surface));padding:clamp(24px,5vw,44px);color:var(--muted)}
+.final h3{color:var(--text);margin:0 0 10px;font-size:22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad));background-size:var(--bs,300px) 100%;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.ml{display:flex;justify-content:space-between;font:500 12px 'JetBrains Mono',monospace;color:var(--muted)}
+footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+.tree-row{display:block;width:100%}
+.cls .n{display:block;font:500 12px 'JetBrains Mono',monospace;color:var(--muted);margin:2px 0 0;overflow-wrap:anywhere}
+.cls button.lit{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent),0 10px 30px -14px var(--accent)}
+.cls button.dim{opacity:.45}
+.cls button b{font:600 13.5px 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+#rt{text-transform:none!important;font:600 18px/1.4 Inter,sans-serif!important;letter-spacing:0!important;color:var(--text)!important;margin:0 0 8px!important}
+.res{display:grid;gap:8px}
+.res div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:rgba(255,255,255,.02);font-size:14px;color:var(--muted)}
+.res b{font:600 14.5px 'JetBrains Mono',monospace;color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.res div.u{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.res div.u b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="back mono" href="../">← <b>adrian</b>.sec</a>
+  <ul><li><a class="l" href="#acceso">Acceso</a></li><li><a class="l" href="#artefactos">Artefactos</a></li><li><a class="l" href="#fechas">Fechas</a></li><li><a class="l" href="#metodo">Método</a></li><li><a class="l" href="#limites">Límites</a></li></ul>
+</nav>
+
+<header class="hero">
+  <div class="pills mono rv"><span>Forense móvil</span><span>Autopsy</span><span>Android</span><span>SQLite</span><span>Cifrado FDE/FBE</span></div>
+  <h1 class="rv">Forense de Android: de la imagen del teléfono a <em>una conclusión defendible</em></h1>
+  <p class="lead rv">Análisis con Autopsy de la imagen de un teléfono Android: qué apps hubo, qué datos dejó cada una y cuándo se usaron. Aquí no hay respuestas de la práctica, sino el <b>método</b>, los <b>conceptos de cifrado</b> y los <b>errores que conviene evitar</b>.</p>
+  <div class="notice rv"><i>ⓘ</i><div>Es el método de un ejercicio de clase sobre una imagen ya adquirida. <b>No hay datos del caso</b> ni se explica cómo saltarse un bloqueo: eso queda para herramientas profesionales y órdenes judiciales.</div></div>
+</header>
+
+
+<section class="s" id="acceso">
+  <p class="eyebrow mono rv">Antes de analizar</p>
+  <h2 class="t rv">Lo difícil de un Android moderno<br>es poder leerlo.</h2>
+  <p class="sub rv">En clase la imagen ya llega adquirida. En la vida real, <b>conseguir los datos</b> es la parte complicada. Elige el cifrado y el estado del teléfono para ver cuánto se podría esperar leer, <b>solo a nivel conceptual</b>.</p>
+  <div class="lab rv">
+    <div class="two">
+      <div><p class="mono" style="font-size:12px;color:var(--muted);margin:0 0 8px">CIFRADO</p><div class="tabs" id="enc" style="margin:0"></div></div>
+      <div><p class="mono" style="font-size:12px;color:var(--muted);margin:0 0 8px">ESTADO DEL TELÉFONO</p><div class="tabs" id="est" style="margin:0"></div></div>
+    </div>
+    <div class="pnl" style="margin-top:18px">
+      <h3 id="rt"></h3>
+      <p class="cap" id="rx"></p>
+      <div class="meter"><i id="rm"></i></div>
+      <div class="ml"><span>ilegible</span><span>accesibilidad orientativa</span><span>legible</span></div>
+      <p class="tip" id="rn"></p>
+    </div>
+  </div>
+  <div class="grid" id="lv" style="margin-top:22px"></div>
+</section>
+
+<section class="s" id="artefactos">
+  <p class="eyebrow mono rv">Dónde mirar</p>
+  <h2 class="t rv">Una pregunta,<br>un sitio donde buscar.</h2>
+  <p class="sub rv">En una imagen de Android casi todo está en bases de datos SQLite y ficheros de configuración repartidos por <code>/data</code> y el almacenamiento compartido. Elige una pregunta típica de investigación y se iluminan los lugares donde se mira.</p>
+  <div class="lab rv">
+    <div class="tabs" id="qt" style="gap:6px"></div>
+    <div class="cl">
+      <div class="cls" id="tree" style="gap:6px"></div>
+      <div class="cdet" id="qd"></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="fechas">
+  <p class="eyebrow mono rv">Líneas de tiempo</p>
+  <h2 class="t rv">Cada app cuenta el tiempo<br>a su manera.</h2>
+  <p class="sub rv">Segundos, milisegundos, microsegundos desde 1601... Mezclar formatos desordena una línea temporal. Pega un valor, deja el formato en «auto» y compara. Los ejemplos son inventados.</p>
+  <div class="lab rv">
+    <div class="two">
+      <div class="pnl">
+        <h3>Valor del artefacto</h3>
+        <label for="tv" style="display:block;font-size:13.5px;color:var(--muted);margin:0 0 6px">Número tal como aparece en la base de datos</label>
+        <input id="tv" type="text" inputmode="numeric" value="1700000000000" style="width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font:500 15px 'JetBrains Mono',monospace" autocomplete="off">
+        <div class="tabs" id="tf" style="margin:14px 0 8px"></div>
+        <div class="tabs" id="ex" style="margin:0"></div>
+      </div>
+      <div class="pnl"><h3>Resultado</h3><div id="to"></div><p class="tip"><b>Regla:</b> convierte todo a UTC y anota la zona horaria; la hora local depende del verano y del invierno.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="metodo">
+  <p class="eyebrow mono rv">Método de trabajo</p>
+  <h2 class="t rv">Siete pasos,<br>de la evidencia a la conclusión.</h2>
+  <div class="tabs rv" id="mt" role="tablist" aria-label="Pasos del método"></div>
+  <div class="prog rv" id="prog"></div>
+  <div class="step rv" id="step"></div>
+</section>
+
+<section class="s" id="limites">
+  <p class="eyebrow mono rv">Lo que aprendí</p>
+  <h2 class="t rv">Matices que separan<br>una práctica de un caso real.</h2>
+  <div class="grid" id="tr"></div>
+  <div class="limit rv" style="margin-top:22px"><b>Alcance.</b> Esta página trata de análisis de imágenes y de conceptos de seguridad. No explica cómo eludir un bloqueo, volcar la memoria de un teléfono ajeno ni extraer claves: eso es terreno de herramientas comerciales con orden judicial y supone acceso no autorizado fuera de ese marco.</div>
+</section>
+
+<section class="s" id="stack">
+  <p class="eyebrow mono rv">Herramientas y conceptos</p>
+  <div class="tools rv"><span>Autopsy</span><span>SQLite</span><span>ADB (conceptos)</span><span>Hashes de integridad</span><span>Línea temporal</span><span>FDE y FBE</span><span>AFU y BFU</span><span>Cadena de custodia</span></div>
+</section>
+
+<section class="s" id="skills">
+  <p class="eyebrow mono rv">Habilidades demostradas</p>
+  <h2 class="t rv">En diez segundos.</h2>
+  <div class="grid" id="sk"></div>
+</section>
+
+<section class="s">
+  <div class="final rv">
+    <h3>¿Quieres ver el resto de mi trabajo?</h3>
+    <p style="margin:0 0 20px">Además de forense móvil, trabajo forense en Windows y en red, recuperación de datos, ofensiva y OSINT. Doy charlas como cibercooperante de INCIBE y busco prácticas en ciberseguridad.</p>
+    <div class="cta"><a class="btn" href="../">Volver al portfolio →</a><a class="btn o" href="../recuperacion-datos/">Recuperación de datos →</a></div>
+  </div>
+</section>
+
+<footer class="mono"><span>© 2026 Adrián Sánchez González</span><span>Método y conceptos · sin datos del caso</span></footer>
+<script>
+(function(){
+'use strict';
+
+var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+var bar=$('#bar'),nav=$('#nav'),glow=$('#glow');
+function onScroll(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')';nav.classList.toggle('sc',h.scrollTop>10)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){glow.style.opacity=1;glow.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'}},{passive:true});
+document.addEventListener('mouseleave',function(){glow.style.opacity=0});
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08}):null;
+function reveal(el,i){if(el._r)return;el._r=1;if(io){el.style.transitionDelay=((i||0)%4)*60+'ms';io.observe(el)}else el.classList.add('in')}
+function finish(){$$('.rv').forEach(function(el,i){reveal(el,i)})}
+var cv=$('#bg'),cx=cv.getContext('2d'),W,H,cells=[],S=34,RGB='251,113,133';
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  cells=[];var n=Math.round(Math.min(46,W*H/26000));
+  for(var i=0;i<n;i++)cells.push({x:Math.floor(Math.random()*W/S)*S,y:Math.floor(Math.random()*H/S)*S,p:Math.random()*6.28,v:.004+Math.random()*.01,a:.05+Math.random()*.09})}
+function draw(t){cx.clearRect(0,0,W,H);
+  cells.forEach(function(c){var k=reduced?.6:(Math.sin(t*c.v+c.p)*.5+.5);cx.fillStyle='rgba('+RGB+','+(c.a*k)+')';cx.fillRect(c.x+3,c.y+3,S-6,S-8);cx.strokeStyle='rgba('+RGB+','+(c.a*.5*k)+')';cx.strokeRect(c.x+3.5,c.y+3.5,S-7,S-9)})}
+function loop(t){if(!document.hidden)draw(t||0);requestAnimationFrame(loop)}
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();if(reduced)draw(0)},200)});
+size();if(reduced)draw(0);else requestAnimationFrame(loop);
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function tabsBuild(host,labels,cb,start){
+  labels.forEach(function(l,i){var b=document.createElement('button');b.type='button';b.className='tab';b.setAttribute('role','tab');b.innerHTML='<span>0'+(i+1)+'</span>'+esc(l);b.addEventListener('click',function(){sel(i)});host.appendChild(b)});
+  function sel(i){$$('.tab',host).forEach(function(b,j){b.setAttribute('aria-selected',j===i?'true':'false')});cb(i)}
+  sel(start||0);return sel}
+function listDetail(lh,dh,items,render,start){
+  var cur=start||0;
+  items.forEach(function(it,i){var b=document.createElement('button');b.type='button';b.textContent=it[0];b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){cur=i;show()});lh.appendChild(b)});
+  function show(){$$('button',lh).forEach(function(b,i){b.setAttribute('aria-pressed',i===cur?'true':'false')});dh.style.animation='none';void dh.offsetWidth;dh.style.animation='';dh.innerHTML=render(items[cur],cur)}
+  show();return function(i){cur=i;show()}}
+function method(tabH,progH,stepH,M){
+  M.forEach(function(){var p=document.createElement('i');progH.appendChild(p)});
+  tabsBuild(tabH,M.map(function(m){return m[0]}),function(cur){var m=M[cur];
+    $$('i',progH).forEach(function(p,i){p.className=i<=cur?'on':''});
+    stepH.style.animation='none';void stepH.offsetWidth;stepH.style.animation='';
+    stepH.innerHTML='<h3>'+(cur+1)+'. '+esc(m[0])+'</h3><div class="cols"><div style="--c:var(--accent)"><h4>Qué hago</h4><p>'+esc(m[1])+'</p></div><div style="--c:var(--ix)"><h4>Por qué</h4><p>'+esc(m[2])+'</p></div><div style="--c:var(--warn)"><h4>Cuidado con</h4><p>'+esc(m[3])+'</p></div></div>'})}
+function cards(host,data){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML='<p class="n mono">0'+(i+1)+'</p><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
+
+
+/* ---- acceso ---- */
+var ENC=['FDE · cifrado de disco completo','FBE · cifrado por ficheros'];
+var EST=['Recién arrancado y bloqueado','Desbloqueado al menos una vez','Desbloqueo del propietario'];
+var R=[
+ [['Con FDE, sin la clave la partición de datos son bloques sin estructura.','En los esquemas antiguos, si el usuario no había puesto bloqueo, el sistema podía usar una clave por defecto, y entonces se leía. Con bloqueo configurado, sin la clave no hay lectura. Depende del modelo y de la versión.',30,'Caso muy variable: documentar qué versión y qué configuración tenía el aparato.'],
+  ['Sistema arrancado y descifrado de cara al sistema.','Con la partición ya descifrada, la adquisición del sistema de archivos ve los datos. Es el escenario favorable, y por eso no se apaga ni se reinicia un teléfono encendido.',80,'Aislar de la red (bolsa de Faraday) para evitar un borrado remoto.'],
+  ['Acceso normal por interfaz o por ADB.','Con la autorización de la persona propietaria se accede como cualquier usuario. Si hay depuración USB activada, se pueden copiar datos con ADB. Se documenta cada acción.',100,'Cuanto menos se toca, mejor: cada interacción modifica el dispositivo.']],
+ [['Con FBE, solo es accesible el almacenamiento mínimo del arranque.','Los datos de las apps siguen cifrados con claves que aún no se han cargado. Sacar la memoria física no sirve: sin la clave ligada al hardware seguro, solo hay datos que parecen ruido.',10,'Tras un reinicio, el estado favorable se pierde. Por eso se prioriza no reiniciar.'],
+  ['Las claves de los datos de apps están cargadas tras el primer desbloqueo.','Es el estado más favorable, de ahí que se preserve el teléfono encendido. Aun así, el acceso exige herramientas o vías profesionales y autorizadas, y depende del modelo y del parche.',70,'Los fabricantes cierran vulnerabilidades en cada parche: lo que valía ayer puede no valer hoy.'],
+  ['Acceso normal por interfaz o por ADB.','Con el desbloqueo del propietario, el sistema entrega los datos como siempre. Es la vía más rentable y la más habitual en investigaciones reales, junto a la nube y la operadora.',100,'Registrar quién desbloquea, cuándo y con qué consentimiento.']]
+];
+var eI=0,sI=0;
+function drawAcc(){var r=R[eI][sI];$('#rt').textContent=r[0];$('#rx').textContent=r[1];$('#rm').style.width=r[2]+'%';$('#rm').style.setProperty('--bs',($('#rm').parentNode.clientWidth||300)+'px');$('#rn').innerHTML='<b>Ojo:</b> '+esc(r[3])}
+tabsBuild($('#enc'),ENC,function(i){eI=i;drawAcc()},1);
+tabsBuild($('#est'),EST,function(i){sI=i;drawAcc()},1);
+drawAcc();
+cards('#lv',[['Adquisición lógica','Lo que el sistema entrega por ADB o por una copia de seguridad. Es lo más superficial, pero lo más fácil.'],['Sistema de archivos completo','Todo el contenido de las particiones montadas, incluidas las bases de datos privadas de las apps.'],['Adquisición física','Copia bit a bit de la memoria. Con cifrado moderno sin clave solo da datos ilegibles.'],['Chip-off','Extraer el chip de memoria. En terminales con FBE, aunque se lea, sigue cifrado si falta la clave.']]);
+
+/* ---- artefactos ---- */
+var NODES=[
+ ['build','/system/build.prop','modelo, fabricante y versión de Android'],
+ ['apps','/data/data/<paquete>/','carpeta privada de cada app'],
+ ['db','…/databases/*.db','bases SQLite de la app'],
+ ['prefs','…/shared_prefs/*.xml','ajustes y cuentas de la app'],
+ ['cache','…/cache/','restos y caché'],
+ ['usage','/data/system/usagestats/','estadísticas de uso de apps'],
+ ['sd','/sdcard/ · DCIM, Download, Android/data','almacenamiento compartido'],
+ ['prov','Proveedores del sistema','contactos, llamadas y mensajes'],
+ ['web','Historial del navegador','navegación y descargas'],
+ ['play','Google Play','historial de instalaciones'],
+ ['root','Binarios y paquetes de root','indicios de modificación'],
+ ['del','Eliminados y espacio libre','restos de lo borrado']
+];
+var Q=[
+ ['¿Qué dispositivo es?',['build'],'Identifica fabricante, modelo y versión. Fija qué esquema de cifrado cabe esperar y qué rutas son válidas.','Contextualiza todo lo demás: las rutas y los formatos cambian entre versiones.','Ficheros del sistema y propiedades del origen de datos, desde el árbol de ficheros.','Una propiedad de sistema puede estar editada. Se contrasta con otras fuentes.'],
+ ['¿Qué apps hay o hubo?',['apps','play','usage','sd'],'Cada app instalada deja su carpeta, y las desinstaladas pueden dejar restos en el almacenamiento compartido y en el historial de la tienda.','Qué software se usó, y si algo se instaló y luego se quitó.','Listado de /data/data, historial de la tienda y datos de uso, más la búsqueda de restos por nombre de paquete.','Que una carpeta exista no prueba que la app se usara.'],
+ ['¿Con quién habló?',['prov','db'],'Los contactos, el registro de llamadas y los SMS están en proveedores del sistema; las apps de mensajería guardan lo suyo en sus propias bases.','Relaciones y comunicaciones, y su secuencia temporal.','Los módulos de análisis de Android extraen contactos, llamadas y mensajes; las bases se abren con un visor SQLite.','Un mensaje borrado puede seguir en la base aunque no aparezca en la app.'],
+ ['¿Qué navegó?',['web','db'],'El navegador guarda visitas, búsquedas y descargas en una base SQLite propia.','Intereses, búsquedas y fechas de acceso.','Navegación y descargas web, o la base del navegador abierta directamente.','Cada navegador usa su formato de fecha: ver la conversión de arriba.'],
+ ['¿Cuándo se usó cada app?',['usage','db'],'El sistema registra estadísticas de uso por app y las apps guardan sus propias marcas de tiempo.','Una línea temporal de actividad, aunque la app no conserve contenido.','Lectura de los ficheros de uso y cruce con las marcas de tiempo de las bases de datos.','El reloj del teléfono puede estar mal. Se anota la zona horaria y se contrasta.'],
+ ['¿Dónde estuvo?',['sd','db'],'Las fotos guardan metadatos de ubicación y algunas apps conservan lugares o rutas.','Presencia en un lugar en una fecha, siempre con certeza limitada.','Metadatos EXIF de las fotos en la carpeta de cámara y bases de las apps de mapas.','La ubicación de una foto puede estar desactivada o ser imprecisa: es un indicio, no una prueba.'],
+ ['¿Había sido modificado?',['root'],'Un teléfono con permisos de administrador deja binarios o apps de gestión reconocibles por nombre.','Que el entorno pudo ser manipulado y, por tanto, que algunos datos merecen más cautela.','Búsqueda por nombre de ficheros y paquetes típicos.','La ausencia de rastros no demuestra que no se hubiera hecho.'],
+ ['¿Qué se borró?',['del','db','cache'],'En SQLite un registro borrado puede permanecer hasta que se reutiliza el espacio; el sistema de archivos también deja restos.','Que hubo contenido que ya no está en la interfaz.','Elementos eliminados y restos de ficheros, con las bases abiertas en un visor que muestre registros liberados.','Con cifrado moderno y un reseteo de fábrica, la clave se destruye y lo borrado deja de ser recuperable.']
+];
+var qi=0,tree=$('#tree'),qd=$('#qd');
+var nodeEls=NODES.map(function(n){var b=document.createElement('button');b.type='button';b.innerHTML='<b>'+esc(n[1])+'</b><span class="n">'+esc(n[2])+'</span>';b.dataset.k=n[0];b.addEventListener('click',function(){var k=Q.findIndex(function(q){return q[1].indexOf(n[0])>-1});if(k>-1)selQ(k)});tree.appendChild(b);return b});
+var selQ=tabsBuild($('#qt'),Q.map(function(q){return q[0]}),function(i){qi=i;var q=Q[i];
+  nodeEls.forEach(function(b){var on=q[1].indexOf(b.dataset.k)>-1;b.className=on?'lit':'dim'});
+  qd.style.animation='none';void qd.offsetWidth;qd.style.animation='';
+  qd.innerHTML='<h3>'+esc(q[0])+'</h3><h4>Qué hay</h4><p>'+esc(q[2])+'</p><h4>Qué demuestra</h4><p>'+esc(q[3])+'</p><h4>Cómo lo veo en Autopsy</h4><p>'+esc(q[4])+'</p><h4>Cuidado con</h4><p>'+esc(q[5])+'</p>'},1);
+$$('.tab',$('#qt')).forEach(function(b){b.querySelector('span').remove()});
+
+/* ---- fechas ---- */
+var FM=['Auto','Unix · segundos','Unix · milisegundos','WebKit · µs desde 1601'];
+var fi=0,EPOCH=11644473600000n;
+function detect(s){var l=s.length;if(l<=11)return 1;if(l<=14)return 2;return 3}
+function conv(){
+  var raw=$('#tv').value.trim(),o=$('#to');
+  if(!/^\d{1,20}$/.test(raw)){o.innerHTML='<div class="res"><div>Valor no válido<b>solo dígitos</b></div></div>';return}
+  var f=fi===0?detect(raw):fi,v=BigInt(raw),ms;
+  if(f===1)ms=v*1000n;else if(f===2)ms=v;else ms=v/1000n-EPOCH;
+  if(ms<-62135596800000n||ms>253402300799000n){o.innerHTML='<div class="res"><div>Fuera de rango<b>¿formato equivocado?</b></div></div>';return}
+  var d=new Date(Number(ms));
+  function fmt(tz){return new Intl.DateTimeFormat('es-ES',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d)}
+  o.innerHTML='<div class="res"><div>Formato usado<b>'+esc(FM[f])+'</b></div><div class="u">UTC<b>'+esc(fmt('UTC'))+'</b></div><div>Madrid<b>'+esc(fmt('Europe/Madrid'))+'</b></div><div>Costa Este de EE. UU.<b>'+esc(fmt('America/New_York'))+'</b></div></div>'}
+tabsBuild($('#tf'),FM,function(i){fi=i;conv()},0);
+$$('.tab',$('#tf')).forEach(function(b){b.querySelector('span').remove()});
+[['Unix ms · mensajería','1700000000000'],['Unix s · sistema','1700000000'],['WebKit · navegador','13344473600000000']].forEach(function(e){var b=document.createElement('button');b.type='button';b.className='mini';b.textContent=e[0];b.addEventListener('click',function(){$('#tv').value=e[1];fi=0;$$('.tab',$('#tf')).forEach(function(t,j){t.setAttribute('aria-selected',j===0?'true':'false')});conv()});$('#ex').appendChild(b)});
+$('#tv').addEventListener('input',conv);conv();
+
+/* ---- método ---- */
+method($('#mt'),$('#prog'),$('#step'),[
+ ['Preservar y documentar','Anotar el estado del dispositivo, fotografiarlo, aislarlo de la red y abrir la cadena de custodia.','Un teléfono encendido puede recibir órdenes de borrado remoto y cada minuto de uso cambia datos.','No apagar ni reiniciar sin decidirlo: el estado tras el primer desbloqueo es valioso.'],
+ ['Adquirir y verificar','Obtener la imagen, calcular su huella y trabajar siempre sobre una copia.','La huella demuestra después que lo analizado es lo adquirido.','Anotar el nivel de adquisición: lógico, sistema de archivos o físico.'],
+ ['Cargar y comprobar la integridad','Añadir la imagen a Autopsy, comparar la huella y lanzar los módulos de ingesta.','Se parte de un origen verificado y se obtienen contactos, mensajes y navegación automáticamente.','Los módulos automáticos dan un primer resumen, no sustituyen la revisión manual.'],
+ ['Perfilar el dispositivo','Modelo, versión, cuentas, idioma, zona horaria y estado del cifrado.','De ahí depende qué rutas y formatos tocan y qué se puede esperar de los datos.','Dar por buenos los ajustes: el reloj o la zona pueden estar mal puestos.'],
+ ['Inventariar apps y datos','Listar apps actuales y pasadas, y sus carpetas, bases y ajustes.','Un inventario evita ir a ciegas y detecta lo que merece análisis profundo.','Confundir «instalada» con «usada».'],
+ ['Profundizar en artefactos','Abrir bases SQLite, normalizar fechas y buscar eliminados.','Es donde aparecen contenido y comportamiento.','Mezclar formatos de fecha y no anotar de dónde sale cada dato.'],
+ ['Correlar, concluir y limitar','Ordenar todo en una línea temporal, cruzar fuentes y redactar conclusiones con su grado de certeza.','Una conclusión sostenida por varias fuentes independientes aguanta mejor.','Presentar un indicio como prueba. Se separa lo comprobado de lo probable.']
+]);
+
+/* ---- tarjetas ---- */
+cards('#tr',[['Una práctica no es la vida real','La imagen ya viene adquirida. En un caso real el obstáculo es el acceso: cifrado, arranque verificado y parches mensuales.'],['El PIN no es la clave','El desbloqueo se combina con un secreto del hardware seguro para obtener las claves. Copiar la memoria y probar PIN fuera del aparato no sirve.'],['Un reseteo correcto destruye la clave','Con cifrado moderno, tras un restablecimiento de fábrica los datos pueden seguir en la flash y ser, aun así, irrecuperables.'],['Las fuentes alternativas rinden más','Nube, operadora y otros dispositivos sincronizados suelen aportar más que atacar el teléfono, y con garantías legales.'],['Un artefacto no es una conclusión','Una visita, una foto o un registro son indicios. Se cruzan con otros antes de afirmar nada.'],['Documentar para repetir','Cada paso, herramienta y huella queda anotado para que otra persona obtenga lo mismo.']]);
+cards('#sk',[['Análisis forense de móviles','De la imagen a una línea temporal con fuentes cruzadas.'],['Conceptos de cifrado en Android','FDE, FBE, estados BFU y AFU y por qué importan.'],['SQLite y marcas de tiempo','Abrir bases, normalizar formatos de fecha y buscar eliminados.'],['Rigor y cadena de custodia','Huellas, copias de trabajo y documentación de cada paso.'],['Honestidad sobre los límites','Distinguir lo comprobado, lo probable y lo que no se puede saber.'],['Ética y legalidad','Trabajar con autorización y sin técnicas de acceso no autorizado.']]);
+
+finish();
+})();
+</script>
+</body>
+</html>

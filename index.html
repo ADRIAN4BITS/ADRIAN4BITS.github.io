@@ -240,12 +240,33 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
       <div class="more"><span class="st">Analizado con Autopsy</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Forense</span><span>Autopsy</span><span>Windows</span><span>Insider threat</span></div><button class="ask" data-cmd="informant">&gt;_ preguntar en la terminal</button> <a class="ask" href="informant/" style="display:inline-block;text-decoration:none">Ver el método →</a></div></div>
     </article>
+    <article class="card" id="c-android" data-cat="seg">
+      <p class="k mono">Forense · Móvil</p>
+      <h3>Forense de Android con Autopsy</h3>
+      <p class="d">De la imagen del teléfono a una conclusión: cifrado, artefactos, fechas y límites. Método, sin respuestas.</p>
+      <div class="more"><span class="st">Método interactivo</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="xp"><div><div class="tags"><span>Autopsy</span><span>Android</span><span>SQLite</span><span>Cifrado</span></div><button class="ask" data-cmd="android">&gt;_ preguntar en la terminal</button> <a class="ask" href="android-forense/" style="display:inline-block;text-decoration:none">Ver el método →</a></div></div>
+    </article>
     <article class="card" id="c-disco" data-cat="seg">
       <p class="k mono">Forense · Recuperación de datos</p>
       <h3>Disco de 2 TB formateado por una TV LG</h3>
       <p class="d">Diagnóstico de un disco que parecía vacío tras pasar por una televisión, y recuperación de sus fotos sin escribir nada en el original.</p>
       <div class="more"><span class="st">Datos recuperados ✔</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>PhotoRec</span><span>Autopsy</span><span>Linux</span><span>Sistemas de archivos</span></div><button class="ask" data-cmd="disco">&gt;_ preguntar en la terminal</button> <a class="ask" href="recuperacion-datos/" style="display:inline-block;text-decoration:none">Ver el caso →</a></div></div>
+    </article>
+    <article class="card" id="c-darkweb" data-cat="seg">
+      <p class="k mono">Divulgación · Redes de anonimato</p>
+      <h3>La dark web, explicada sin leyendas urbanas</h3>
+      <p class="d">Capas de internet, mitos, cómo funciona Tor por dentro, usos y breve historia. Trabajo colaborativo de la universidad.</p>
+      <div class="more"><span class="st">Divulgación</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="xp"><div><div class="tags"><span>Tor</span><span>I2P</span><span>Privacidad</span><span>Redacción técnica</span></div><button class="ask" data-cmd="darkweb">&gt;_ preguntar en la terminal</button> <a class="ask" href="dark-web/" style="display:inline-block;text-decoration:none">Ver la explicación →</a></div></div>
+    </article>
+    <article class="card" id="c-tails" data-cat="seg">
+      <p class="k mono">Privacidad · OPSEC</p>
+      <h3>Tails: privacidad y criterio</h3>
+      <p class="d">Cómo funciona un sistema que no deja rastro, qué no puede hacer por ti y cómo decidir ante situaciones delicadas.</p>
+      <div class="more"><span class="st">Uso responsable</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="xp"><div><div class="tags"><span>Tails</span><span>Tor</span><span>OPSEC</span><span>Criterio</span></div><button class="ask" data-cmd="tails">&gt;_ preguntar en la terminal</button> <a class="ask" href="tails-privacidad/" style="display:inline-block;text-decoration:none">Ver el caso →</a></div></div>
     </article>
     <article class="card" id="c-splitweb" data-cat="dev">
       <p class="k mono">Tecnologías Web · PHP y MySQL</p>
@@ -462,8 +483,11 @@ var C={
   help:[['Comandos disponibles:','acc'],'  whoami     quién soy','  skills     lo que sé hacer','  projects   mis proyectos','  htb        Hack The Box','  incibe     cibercooperante','  goals      qué busco','  contact    cómo encontrarme','  clear      limpiar la pantalla',['  (y uno escondido para RR. HH.)','dim']],
   whoami:[['Adrián Sánchez González','acc'],'Estudiante de Ingeniería Informática · Universidad de Valladolid (Segovia)','Cibercooperante en INCIBE: charlas y concienciación','Me gusta atacar, investigar con OSINT y reconstruir con forense.'],
   skills:[['Áreas de trabajo','acc'],'• Hacking y mentalidad ofensiva','• OSINT','• Análisis forense (Windows)','• Ciberinteligencia y riesgos híbridos','• Respuesta a incidentes','• Charlas y concienciación','• Desarrollo web: PHP, MySQL, MVC','• Sistemas distribuidos','• Gestión de proyectos: EDT, PERT, camino crítico'],
-  projects:[['Proyectos','acc'],'1. INCIBE · cibercooperante','2. Hack The Box · retos','3. «Infinity Edge» · forense en Windows','4. Mr. Informant · fuga de información con Autopsy','5. Disco formateado por una TV · recuperación de datos','6. SplitWeb · PHP y MySQL','7. Gestión del tráfico urbano · Sistemas Distribuidos','8. Plan PERTE «Los Arenales» · gestión de proyectos',['Prueba: incibe, htb, infinity, informant, disco, splitweb, trafico, perte','dim']],
+  projects:[['Proyectos','acc'],'1. INCIBE · cibercooperante','2. Hack The Box · retos','3. «Infinity Edge» · forense en Windows','4. Mr. Informant · fuga de información con Autopsy','5. Forense de Android · Autopsy','6. Disco formateado por una TV · recuperación de datos','7. La dark web explicada · divulgación','8. Tails · privacidad y criterio','9. SplitWeb · PHP y MySQL','10. Gestión del tráfico urbano · Sistemas Distribuidos','11. Plan PERTE «Los Arenales» · gestión de proyectos',['Prueba: incibe, htb, infinity, informant, android, disco, darkweb, tails, splitweb, trafico, perte','dim']],
   htb:[['Hack The Box','acc'],'Resolviendo retos: aquí practico lo que voy aprendiendo,','tanto del lado ofensivo como del defensivo.','Forense: «Infinity Edge» (Windows) → resuelto ✔'],
+  android:[['Forense de Android · Autopsy','acc'],'Análisis de la imagen de un teléfono: apps, datos y fechas.','Conceptos de cifrado (FDE, FBE) y límites de lo que se puede leer.',['Simulador y método sin respuestas: tarjeta «Forense de Android» → «Ver el método».','dim']],
+  darkweb:[['La dark web explicada','acc'],'Capas de internet, mitos y cómo funciona Tor por dentro.','Trabajo colaborativo de la universidad, en versión divulgativa.',['Demo interactiva: tarjeta «La dark web…» → «Ver la explicación».','dim']],
+  tails:[['Tails · privacidad y criterio','acc'],'Cómo funciona un sistema que no deja rastro y qué no puede hacer por ti.','Prefiero el criterio a la curiosidad: se mira con propósito y no se abre lo que no se debe.',['Situaciones y medidor de exposición: tarjeta «Tails» → «Ver el caso».','dim']],
   disco:[['Recuperación de datos · disco de 2 TB','acc'],'Un disco que parecía vacío tras pasar por una televisión LG.','Diagnostiqué qué le había hecho y recuperé las fotos sin tocar el original.',['Simulación y método: tarjeta «Disco de 2 TB» → «Ver el caso».','dim']],
   informant:[['Mr. Informant · Autopsy','acc'],'Caso público del NIST sobre una fuga de información interna.','Analizado con Autopsy sobre la imagen de un equipo Windows.',['Método y artefactos sin respuestas: tarjeta «Mr. Informant» → «Ver el método».','dim']],
   infinity:[['«Infinity Edge» · Hack The Box','acc'],'Reto de análisis forense sobre Windows.','Reconstruir lo ocurrido a partir de las evidencias del sistema.',['Estado: resuelto ✔','ok'],['Metodología sin spoilers: abre la tarjeta «Infinity Edge» y pulsa «Ver metodología».','dim']],

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión del tráfico urbano: sistema distribuido · Adrián Sánchez González</title>
+<meta name="description" content="Trabajo de Sistemas Distribuidos: sensores, agregadores por zona y servicio central (UDP, RMI, concurrencia, Dijkstra). Simulación interactiva y decisiones de diseño.">
+<meta name="theme-color" content="#05080d">
+<meta property="og:title" content="Gestión del tráfico urbano: un sistema distribuido que puedes simular">
+<meta property="og:description" content="Provoca un atasco y mira cómo viaja el evento desde el sensor hasta la ruta recomendada.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Ccircle cx='32' cy='15' r='7' fill='%23ff6b81'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffb454'/%3E%3Ccircle cx='32' cy='49' r='7' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--bg:#05080d;--surface:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#2dd4bf;--l0:#3ddc97;--l1:#ffb454;--l2:#ff6b81;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 500px at 90% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),radial-gradient(700px 500px at 0% 60%,color-mix(in srgb,var(--l1) 6%,transparent),transparent 60%)}
+a{color:var(--accent)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+main,header,footer,nav,section{position:relative;z-index:1}
+::selection{background:var(--accent);color:#04201c}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 14%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 12px var(--accent)}
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
+
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,8,13,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-bottom-color:var(--line)}
+.nav .back{color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav .back b{color:var(--accent)}
+.nav ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .2s,background .2s}
+.nav a.l:hover{color:var(--text);background:var(--surface)}
+
+.hero{max-width:1000px;margin:0 auto;padding:clamp(48px,9vh,100px) 24px 40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.pills span{font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+h1{font-size:clamp(34px,6.2vw,66px);line-height:1.05;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--l0),var(--accent) 45%,var(--l1) 80%,var(--l2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{max-width:700px;font-size:clamp(16px,2vw,19px);color:var(--muted);margin:0 0 26px}
+.lead b{color:var(--text);font-weight:600}
+.notice{display:flex;gap:14px;align-items:flex-start;max-width:740px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--surface);padding:14px 18px;font-size:14.5px;color:var(--muted)}
+.notice b{color:var(--text)}
+.notice i{font-style:normal;color:var(--accent);font-size:18px;line-height:1.4}
+
+section.s{max-width:1000px;margin:0 auto;padding:56px 24px}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;font-weight:600}
+.eyebrow::before{content:"// ";opacity:.6}
+h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+.sub{color:var(--muted);max-width:660px;margin:0 0 30px;font-size:17px}
+.sub b{color:var(--text)}
+code{font-family:'JetBrains Mono',monospace;color:var(--text);background:rgba(255,255,255,.06);border-radius:6px;padding:1px 7px;font-size:.88em}
+
+/* laboratorio */
+.lab{border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(16px,3.5vw,30px)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 18px;padding-bottom:18px;border-bottom:1px dashed var(--line)}
+.ctl label{font-size:13.5px;color:var(--muted)}
+.ctl select,.ctl input[type=range]{font:600 13.5px Inter,sans-serif;color:var(--text)}
+.ctl select{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.ctl input[type=range]{accent-color:var(--accent);width:120px;vertical-align:middle}
+.mini{font:500 13px 'JetBrains Mono',monospace;color:var(--accent);background:none;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .2s}
+.mini:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.mini.hot{color:var(--l2);border-color:color-mix(in srgb,var(--l2) 50%,transparent)}
+.mini.hot:hover{background:color-mix(in srgb,var(--l2) 14%,transparent)}
+.sp{flex:1}
+.dgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+@media (max-width:880px){.dgrid{grid-template-columns:1fr}}
+.pnl{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);padding:18px}
+.pnl+.pnl{margin-top:16px}
+.pnl h3{margin:0 0 12px;font-size:14px;letter-spacing:.04em;font-family:'JetBrains Mono',monospace;text-transform:uppercase;color:var(--muted);font-weight:600}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 8px;font:500 11.5px 'JetBrains Mono',monospace;color:var(--muted);text-align:center}
+.zones span{border-bottom:2px solid var(--line);padding-bottom:5px}
+.zones span:first-child{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.zones span:last-child{border-color:color-mix(in srgb,var(--l1) 60%,transparent)}
+.city{position:relative}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
+.cell{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;border-radius:14px;border:1.5px solid var(--lc,var(--line));background:color-mix(in srgb,var(--lc,#888) 13%,#0a0f16);color:var(--text);cursor:pointer;font:inherit;transition:transform .2s,box-shadow .3s,background .4s,border-color .4s}
+.cell b{font:700 15px 'JetBrains Mono',monospace}
+.cell .v{font:500 11.5px 'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap}
+.cell .e{font:600 10.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--lc)}
+.cell:hover{transform:translateY(-3px)}
+.cell[aria-pressed=true]{box-shadow:0 0 0 2px var(--text),0 14px 34px -12px var(--lc)}
+.lv0{--lc:var(--l0)}.lv1{--lc:var(--l1)}.lv2{--lc:var(--l2)}
+.lv2{animation:pulse 1.6s infinite}
+.cell.rt{border-style:dashed}
+.cell.rt::before{content:attr(data-step);position:absolute;top:-9px;right:-6px;min-width:20px;text-align:center;font:700 10.5px 'JetBrains Mono',monospace;padding:2px 6px;border-radius:999px;background:var(--accent);color:#04201c}
+@media (max-width:520px){.lab{padding:12px}.pnl{padding:12px}.cells{gap:6px}.cell{min-height:68px}.cell .v{font-size:9.5px}.cell .e{font-size:7px;letter-spacing:-.2px;max-width:100%;overflow:hidden}}
+@keyframes pulse{50%{box-shadow:0 0 0 0 transparent,0 0 22px -4px var(--l2)}}
+.cell.o::after,.cell.d::after{position:absolute;top:-9px;left:-6px;font:700 10px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:999px;background:var(--accent);color:#04201c}
+.cell.o::after{content:"origen"}.cell.d::after{content:"destino"}
+#route{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+#route path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#route .rec{stroke:var(--accent);stroke-width:6;stroke-dasharray:2 10;animation:march 1s linear infinite;filter:drop-shadow(0 0 6px var(--accent))}
+#route .hab{stroke:var(--l2);stroke-width:3;stroke-dasharray:8 8;opacity:.75}
+@keyframes march{to{stroke-dashoffset:-12}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend s{display:inline-block;width:22px;border-top:3px dashed;margin-right:6px;vertical-align:3px;text-decoration:none}
+.rt{display:grid;gap:8px;margin:0 0 14px;font-size:14.5px}
+.rt select{font:600 13.5px Inter,sans-serif;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.rtrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted)}
+.res{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--muted);line-height:1.55}
+.res b{color:var(--text)}
+.res .good{color:var(--l0);font-weight:700}.res .bad{color:var(--l2);font-weight:700}
+.res+.res{margin-top:8px}
+.win{display:flex;align-items:flex-end;gap:6px;height:64px;margin:6px 0 10px}
+.win i{flex:1;border-radius:5px 5px 2px 2px;background:var(--lc,var(--accent));opacity:.85;min-height:3px;transition:height .3s}
+.win i.old{opacity:.4}
+.avg{font-size:14.5px;color:var(--muted);margin:0 0 10px}
+.avg b{color:var(--text)}
+.setl{display:flex;flex-wrap:wrap;gap:8px}
+.setl button{font:600 13px Inter,sans-serif;border-radius:10px;padding:8px 12px;cursor:pointer;background:none;border:1px solid var(--c);color:var(--c);transition:background .2s}
+.setl button:hover,.setl button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 20%,transparent)}
+.cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.cnt div{text-align:center;border:1px solid var(--line);border-radius:12px;padding:9px 4px;background:rgba(255,255,255,.02)}
+.cnt b{display:block;font:700 20px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.cnt span{font-size:11.5px;color:var(--muted)}
+.red{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.red b{color:var(--accent)}
+.log{list-style:none;margin:0;padding:0;font:400 12.5px/1.5 'JetBrains Mono',monospace;color:var(--muted);min-height:96px}
+.log li{padding:5px 0;border-bottom:1px solid var(--line);animation:fadeup .4s both}
+.log li:first-child{color:var(--text)}
+.log .t{color:var(--accent)}
+.log .none{border:0;font-family:Inter,sans-serif;font-size:13.5px}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hint{margin:18px 0 0;font-size:14.5px;color:var(--muted)}
+.hint b{color:var(--text)}
+
+/* arquitectura */
+.layers{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:0 0 22px}
+.ly{position:relative;font:600 12.5px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 6px;margin:0 8px;text-align:center;line-height:1.3;transition:all .3s}
+.ly small{display:block;font:500 10.5px 'JetBrains Mono',monospace;opacity:.65;margin-top:4px}
+.ly:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:17px;height:2px;background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 8px);background-size:16px 2px;animation:dash 1s linear infinite;opacity:.6}
+@keyframes dash{to{background-position:16px 0}}
+.ly.on{color:#fff;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 17%,transparent);box-shadow:0 0 0 1px var(--accent),0 12px 34px -12px var(--accent);transform:translateY(-3px)}
+@media (max-width:800px){.layers{grid-template-columns:repeat(3,1fr);gap:14px 0}.ly:nth-child(3)::after{display:none}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tab{font:600 14px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;transition:all .25s}
+.tab:hover{color:var(--text);transform:translateY(-2px)}
+.tab[aria-selected=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 10px 36px -14px var(--accent)}
+.flow{list-style:none;margin:0;padding:0;counter-reset:s}
+.flow li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;padding:13px 16px;margin:0 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);cursor:pointer;transition:all .25s;animation:fadeup .45s both}
+.flow li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12.5px 'JetBrains Mono',monospace;background:rgba(255,255,255,.07);color:var(--text)}
+.flow li:hover{color:var(--text)}
+.flow li.on{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.flow li.on::before{background:var(--accent);color:#04201c}
+
+/* regla */
+.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:700px){.rule{grid-template-columns:1fr}}
+.rl{border:1px solid var(--c);border-radius:16px;padding:18px;background:color-mix(in srgb,var(--c) 8%,transparent)}
+.rl h3{margin:0 0 4px;font-size:18px;color:var(--c)}
+.rl p{margin:0;color:var(--muted);font-size:14.5px}
+.rl .f{display:inline-block;margin-top:10px;font:700 13px 'JetBrains Mono',monospace;color:var(--text);background:rgba(255,255,255,.07);border-radius:8px;padding:3px 10px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .25s,transform .25s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card .n{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);margin:0 0 8px}
+.card h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools span{font:500 14px 'JetBrains Mono',monospace;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 15px;transition:all .2s}
+.tools span:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#04201c;text-decoration:none;font:600 14.5px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px var(--accent)}
+.final{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,transparent),var(--surface));padding:clamp(24px,5vw,44px);color:var(--muted)}
+.final h3{color:var(--text);margin:0 0 10px;font-size:22px}
+footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="back mono" href="../">← <b>adrian</b>.sec</a>
+  <ul>
+    <li><a class="l" href="#sim">Simulación</a></li>
+    <li><a class="l" href="#arquitectura">Arquitectura</a></li>
+    <li><a class="l" href="#regla">La regla</a></li>
+    <li><a class="l" href="#decisiones">Decisiones</a></li>
+    <li><a class="l" href="#limites">Límites</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="pills mono rv"><span>Sistemas Distribuidos</span><span>Java RMI</span><span>UDP</span><span>Concurrencia</span><span>Dijkstra</span></div>
+  <h1 class="rv">Una ciudad con doce cruces y <em>un sistema que se entera de los atascos</em></h1>
+  <p class="lead rv">Trabajo final de grupo de Sistemas Distribuidos (UVa): sensores que miden, <b>agregadores por zona</b> que detectan la congestión y un <b>servicio central</b> que recomienda rutas. Aquí puedes provocar un atasco y ver cómo viaja el evento hasta la ruta.</p>
+  <div class="notice rv"><i>ⓘ</i><div>Es un trabajo de <b>diseño de arquitectura</b>, hecho en grupo: el código del trabajo son esbozos, no una implementación completa. La simulación de esta página está escrita en JavaScript para ver el comportamiento; no es el sistema en Java. En la defensa oral presento la parte de componentes, escalabilidad y conclusiones.</div></div>
+</header>
+
+<section class="s" id="sim">
+  <p class="eyebrow mono rv">Simulación</p>
+  <h2 class="t rv">Provoca un atasco<br>y mira qué pasa.</h2>
+  <p class="sub rv">Cada segundo, cada sensor envía su lectura. Elige un cruce, cámbiale el estado real del tráfico y observa: la ventana de cinco lecturas tarda en reaccionar, el aviso al central solo sale cuando <b>cambia el nivel</b> y la ruta recomendada se recalcula.</p>
+  <div class="lab rv">
+    <div class="ctl">
+      <button class="mini hot" id="b-atasco" type="button">⚠ atasco en B2 y B3</button>
+      <button class="mini" id="b-clear" type="button">✓ despejar todo</button>
+      <button class="mini" id="b-play" type="button" aria-pressed="false">❚❚ pausa</button>
+      <span class="sp"></span>
+      <label for="vel">Velocidad</label>
+      <select id="vel"><option value="900">1×</option><option value="450" selected>2×</option><option value="220">4×</option></select>
+      <label for="loss">Pérdida UDP <b id="lossv" class="mono">0 %</b></label>
+      <input id="loss" type="range" min="0" max="60" step="5" value="0">
+    </div>
+    <div class="dgrid">
+      <div>
+        <div class="pnl">
+          <h3>La ciudad · 12 cruces</h3>
+          <div class="zones"><span>zona oeste · agregador :5001</span><span>zona este · agregador :5002</span></div>
+          <div class="city" id="city">
+            <div class="cells" id="cells"></div>
+            <svg id="route" aria-hidden="true"></svg>
+          </div>
+          <div class="legend"><span><i style="background:var(--l0)"></i>fluido</span><span><i style="background:var(--l1)"></i>denso</span><span><i style="background:var(--l2)"></i>congestionado</span><span><s style="color:var(--accent)"></s>ruta recomendada</span><span><s style="color:var(--l2)"></s>ruta habitual</span></div>
+        </div>
+        <div class="pnl">
+          <h3>Conductor · pide una ruta al central</h3>
+          <div class="rt"><div class="rtrow"><label for="org">De</label><select id="org"></select><label for="dst">a</label><select id="dst"></select></div></div>
+          <div id="res"></div>
+        </div>
+      </div>
+      <div>
+        <div class="pnl">
+          <h3>Cruce seleccionado · <span id="selid">B2</span></h3>
+          <p class="avg" style="margin-top:-4px">Últimas 5 lecturas (altura = velocidad) · de la más antigua a la más reciente</p>
+          <div class="win" id="win"></div>
+          <p class="avg" id="avg"></p>
+          <p class="avg" style="margin-bottom:8px">Lo que realmente pasa en este cruce:</p>
+          <div class="setl" id="setl"></div>
+        </div>
+        <div class="pnl">
+          <h3>Red</h3>
+          <div class="cnt"><div><b id="c-s">0</b><span>lecturas UDP</span></div><div><b id="c-l">0</b><span>perdidas</span></div><div><b id="c-e">0</b><span>avisos RMI</span></div></div>
+          <p class="red" id="red">El central solo recibe los cambios de nivel.</p>
+          <ul class="log" id="log" aria-live="polite"><li class="none">Aquí aparecerán los avisos de los agregadores al servicio central.</li></ul>
+        </div>
+      </div>
+    </div>
+    <p class="hint"><b>Prueba esto:</b> pulsa «atasco en B2 y B3» y mira el pedido de B1 a B4. Cuando los dos agregadores avisen, la ruta pasa a la fila A. Luego sube la pérdida UDP: el sistema aguanta porque llega otra lectura un segundo después.</p>
+  </div>
+</section>
+
+<section class="s" id="arquitectura">
+  <p class="eyebrow mono rv">Arquitectura</p>
+  <h2 class="t rv">De un sensor<br>a una recomendación.</h2>
+  <p class="sub rv">Tres capas: sensores, agregadores y servicio central. Elige un escenario y recorre los pasos; se iluminan las piezas que intervienen.</p>
+  <div class="layers rv" id="layers">
+    <div class="ly">Sensores<small>un hilo por cruce</small></div>
+    <div class="ly">Receptor + cola<small>agregador de zona</small></div>
+    <div class="ly">Procesadores<small>ventana y regla</small></div>
+    <div class="ly">Servicio central<small>RMI · Dijkstra</small></div>
+    <div class="ly">Conductor<small>cliente RMI</small></div>
+  </div>
+  <div class="tabs rv" id="ftabs" role="tablist" aria-label="Escenarios"></div>
+  <ol class="flow rv" id="flow"></ol>
+</section>
+
+<section class="s" id="regla">
+  <p class="eyebrow mono rv">El evento derivado</p>
+  <h2 class="t rv">De números sueltos<br>a un nivel de tráfico.</h2>
+  <p class="sub rv">El agregador no reenvía lecturas: calcula la media de las <b>últimas cinco</b> de cada cruce y con ella decide un nivel. Cada nivel tiene un factor de tiempo que usa luego el algoritmo de rutas.</p>
+  <div class="rule rv">
+    <div class="rl" style="--c:var(--l0)"><h3>Fluido</h3><p>Todo lo demás.</p><span class="f">tiempo × 1</span></div>
+    <div class="rl" style="--c:var(--l1)"><h3>Denso</h3><p>Velocidad media por debajo de 30 km/h.</p><span class="f">tiempo × 2</span></div>
+    <div class="rl" style="--c:var(--l2)"><h3>Congestionado</h3><p>Velocidad media por debajo de 15 km/h con 25 vehículos o más.</p><span class="f">tiempo × 5</span></div>
+  </div>
+  <p class="sub rv" style="margin:18px 0 0;font-size:15.5px">Ejemplo del trabajo: de B1 a B4 la avenida tarda <b>6 minutos</b> sin tráfico y <b>22</b> con atasco en B2 y B3. La fila A tarda <b>15</b>, así que ahorra 7. La alternativa solo se propone si de verdad ahorra tiempo. Los tiempos de la simulación están ajustados a ese ejemplo.</p>
+</section>
+
+<section class="s" id="decisiones">
+  <p class="eyebrow mono rv">Decisiones de diseño</p>
+  <h2 class="t rv">Por qué está montado así.</h2>
+  <div class="grid" id="dec"></div>
+</section>
+
+<section class="s" id="limites">
+  <p class="eyebrow mono rv">Pensamiento crítico</p>
+  <h2 class="t rv">Dónde se queda corto<br>y qué mejoraría.</h2>
+  <p class="sub rv">Un diseño se entiende mejor cuando sabes dónde falla. Estos son los límites que identifiqué al revisar el trabajo, con la mejora que correspondería.</p>
+  <div class="grid" id="lim"></div>
+</section>
+
+<section class="s" id="stack">
+  <p class="eyebrow mono rv">Conceptos y herramientas</p>
+  <div class="tools rv"><span>Java</span><span>RMI</span><span>Sockets UDP</span><span>Hilos</span><span>Productor-consumidor</span><span>synchronized</span><span>ConcurrentHashMap</span><span>LinkedBlockingQueue</span><span>Ventana deslizante</span><span>Dijkstra</span></div>
+</section>
+
+<section class="s" id="skills">
+  <p class="eyebrow mono rv">Habilidades demostradas</p>
+  <h2 class="t rv">En diez segundos.</h2>
+  <div class="grid" id="sk"></div>
+</section>
+
+<section class="s">
+  <div class="final rv">
+    <h3>¿Quieres ver el resto de mi trabajo?</h3>
+    <p style="margin:0 0 20px">Además de sistemas, practico ofensiva, OSINT y forense, y doy charlas como cibercooperante de INCIBE. Busco prácticas en ciberseguridad.</p>
+    <a class="btn" href="../">Volver al portfolio →</a>
+  </div>
+</section>
+<footer class="mono"><span>© 2026 Adrián Sánchez González</span><span>Simulación en JavaScript · los tiempos y lecturas son ilustrativos</span></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+/* progreso, nav, aparición */
+var bar=$('#bar'),nav=$('#nav'),glow=$('#glow');
+function onScroll(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')';nav.classList.toggle('sc',h.scrollTop>10)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){glow.style.opacity=1;glow.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'}},{passive:true});
+document.addEventListener('mouseleave',function(){glow.style.opacity=0});
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08}):null;
+function reveal(el,i){if(io){el.style.transitionDelay=((i||0)%4)*60+'ms';io.observe(el)}else el.classList.add('in')}
+
+/* fondo: vehículos que circulan por carriles */
+var cv=$('#bg'),cx=cv.getContext('2d'),W,H,cars=[];
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  cars=[];var lanes=Math.max(4,Math.round(H/110)),n=Math.round(Math.min(46,W*H/30000));
+  for(var i=0;i<n;i++){var lane=Math.floor(Math.random()*lanes);cars.push({y:(lane+.5)*H/lanes,x:Math.random()*W,v:(.4+Math.random()*1.4)*(lane%2?1:-1),c:['61,220,151','255,180,84','255,107,129'][Math.random()<.7?0:(Math.random()<.6?1:2)],a:.12+Math.random()*.16})}}
+function draw(){cx.clearRect(0,0,W,H);
+  cars.forEach(function(c){if(!reduced){c.x+=c.v;if(c.x>W+60)c.x=-60;if(c.x<-60)c.x=W+60}
+    var g=cx.createLinearGradient(c.x,0,c.x-c.v*28,0);g.addColorStop(0,'rgba('+c.c+','+c.a+')');g.addColorStop(1,'rgba('+c.c+',0)');
+    cx.fillStyle=g;cx.fillRect(Math.min(c.x,c.x-c.v*28),c.y-1.5,Math.abs(c.v*28),3);
+    cx.fillStyle='rgba('+c.c+','+(c.a*2.4)+')';cx.beginPath();cx.arc(c.x,c.y,2.4,0,6.3);cx.fill()})}
+function loop(){if(!document.hidden)draw();requestAnimationFrame(loop)}
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();if(reduced)draw()},200)});
+size();if(reduced)draw();else requestAnimationFrame(loop);
+
+/* ---------- simulación ---------- */
+var ROWS=['A','B','C'],COLS=4,N=12,NAMES=['fluido','denso','congestionado'],FAC=[1,2,5];
+var ids=[];for(var r=0;r<3;r++)for(var c=0;c<4;c++)ids.push(ROWS[r]+(c+1));
+function zone(i){return (i%4)<2?'oeste':'este'}
+function port(i){return (i%4)<2?5001:5002}
+function tm(a,b){return (Math.floor(a/4)===1&&Math.floor(b/4)===1)?2:3} /* avenida (fila B) = 2 min, resto 3 */
+function nbrs(i){var r=Math.floor(i/4),c=i%4,o=[];if(r>0)o.push(i-4);if(c>0)o.push(i-1);if(c<3)o.push(i+1);if(r<2)o.push(i+4);return o}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function reading(level){
+  if(level===2)return{s:rnd(5,12),v:Math.round(rnd(26,34))};
+  if(level===1)return{s:rnd(18,28),v:Math.round(rnd(14,22))};
+  return{s:rnd(40,55),v:Math.round(rnd(8,18))}}
+function classify(w){var s=0,v=0;w.forEach(function(x){s+=x.s;v+=x.v});s/=w.length;v/=w.length;
+  return{s:s,v:v,l:(s<15&&v>=25)?2:(s<30?1:0)}}
+
+var S,sel=5,sent,lost,evs,tsec,central,timer=null,running=true,org=4,dst=7,logItems=[];
+function reset(){
+  S=ids.map(function(){return{target:0,level:0,w:[reading(0),reading(0),reading(0),reading(0),reading(0)]}});
+  central=ids.map(function(){return 0});sent=0;lost=0;evs=0;tsec=0;logItems=[];renderAll()}
+
+function tick(){
+  tsec++;var pl=+$('#loss').value;
+  S.forEach(function(c,i){
+    sent++;
+    if(Math.random()*100<pl){lost++;return}
+    c.w.push(reading(c.target));if(c.w.length>5)c.w.shift();
+    var k=classify(c.w);
+    if(k.l!==c.level){var old=c.level;c.level=k.l;central[i]=k.l;evs++;
+      logItems.unshift('<span class="t">'+tsec+' s</span> · zona '+zone(i)+' (:'+port(i)+') → central · <b>'+ids[i]+'</b>: '+NAMES[old]+' → '+NAMES[k.l]);
+      if(logItems.length>6)logItems.pop()}
+  });
+  renderAll()}
+
+/* Dijkstra: coste de entrar en un cruce = tiempo de la calle × factor del nivel */
+function dijk(a,b,lv){
+  var d=[],p=[],done=[];for(var i=0;i<N;i++){d[i]=Infinity;p[i]=-1;done[i]=false}d[a]=0;
+  for(var k=0;k<N;k++){var u=-1;for(var i=0;i<N;i++)if(!done[i]&&(u<0||d[i]<d[u]))u=i;if(u<0||d[u]===Infinity)break;done[u]=true;
+    nbrs(u).forEach(function(v){var w=d[u]+tm(u,v)*FAC[lv[v]];if(w<d[v]){d[v]=w;p[v]=u}})}
+  var path=[],x=b;while(x!==-1){path.unshift(x);x=p[x]}return{path:path,cost:d[b]}}
+function costOf(path,lv){var s=0;for(var i=1;i<path.length;i++)s+=tm(path[i-1],path[i])*FAC[lv[path[i]]];return s}
+var ZERO=ids.map(function(){return 0});
+function pname(p){return p.map(function(i){return ids[i]}).join(' → ')}
+function route(){
+  var hab=dijk(org,dst,ZERO),free=hab.cost,now=costOf(hab.path,central),best=dijk(org,dst,central),rec=best.path,recc=best.cost;
+  if(!(recc<now)){rec=hab.path;recc=now}
+  return{hab:hab.path,rec:rec,free:free,now:now,recc:recc,same:rec.join()===hab.path.join()}}
+
+function renderCells(R){
+  $$('.cell').forEach(function(el,i){var c=S[i],k=classify(c.w),st=(R&&org!==dst)?R.rec.indexOf(i):-1;
+    el.className='cell lv'+c.level+(i===org?' o':'')+(i===dst?' d':'')+(st>0&&i!==dst?' rt':'');
+    if(st>0&&i!==dst)el.setAttribute('data-step',st);else el.removeAttribute('data-step');
+    $('.v',el).textContent=Math.round(k.s)+' km/h';$('.e',el).textContent=(c.level===2&&innerWidth<520)?'atasco':NAMES[c.level];
+    el.setAttribute('aria-pressed',i===sel?'true':'false');
+    el.setAttribute('aria-label','Cruce '+ids[i]+', '+NAMES[c.level]+', '+Math.round(k.s)+' kilómetros por hora')})}
+function renderSel(){
+  var c=S[sel],k=classify(c.w);$('#selid').textContent=ids[sel];
+  var w=$('#win');w.style.setProperty('--lc','var(--l'+c.level+')');w.innerHTML='';
+  c.w.forEach(function(x,j){var b=document.createElement('i');b.style.height=Math.max(5,Math.min(100,x.s/60*100))+'%';b.title=Math.round(x.s)+' km/h · '+x.v+' vehículos';if(j<4)b.className='old';w.appendChild(b)});
+  $('#avg').innerHTML='Media: <b>'+k.s.toFixed(1)+' km/h</b> · <b>'+k.v.toFixed(1)+'</b> vehículos → <b style="color:var(--l'+k.l+')">'+NAMES[k.l]+'</b>';
+  $$('#setl button').forEach(function(b,j){b.setAttribute('aria-pressed',c.target===j?'true':'false')})}
+function renderNet(){
+  $('#c-s').textContent=sent;$('#c-l').textContent=lost;$('#c-e').textContent=evs;
+  var rec=sent-lost;$('#red').innerHTML=rec>0?('El central ha recibido <b>'+evs+' avisos</b> en lugar de <b>'+rec+' lecturas</b>'+(evs?' ('+(evs/rec*100).toFixed(1)+' %).':'.')):'El central solo recibe los cambios de nivel.';
+  $('#log').innerHTML=logItems.length?logItems.map(function(t){return '<li>'+t+'</li>'}).join(''):'<li class="none">Aquí aparecerán los avisos de los agregadores al servicio central.</li>'}
+function renderRoute(R){
+  R=R||route();var res=$('#res');
+  if(org===dst){res.innerHTML='<div class="res">Origen y destino son el mismo cruce.</div>';$('#route').innerHTML='';return}
+  var h='<div class="res"><b>Ruta habitual</b> · '+pname(R.hab)+'<br>'+R.free+' min sin tráfico · '+(R.now>R.free?'<span class="bad">'+R.now+' min ahora</span>':'<span class="good">'+R.now+' min ahora</span>')+'</div>';
+  if(R.same)h+='<div class="res"><b>Recomendada</b> · la misma: no hay alternativa que ahorre tiempo.</div>';
+  else h+='<div class="res"><b>Recomendada</b> · '+pname(R.rec)+'<br><span class="good">'+R.recc+' min · ahorras '+(R.now-R.recc)+' min</span></div>';
+  res.innerHTML=h;drawRoute(R)}
+function center(i){var cr=$('#city').getBoundingClientRect(),r=$$('.cell')[i].getBoundingClientRect();return[r.left-cr.left+r.width/2,r.top-cr.top+r.height/2]}
+function drawRoute(R){
+  var svg=$('#route'),cr=$('#city').getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+cr.width+' '+cr.height);
+  function pth(p,cls){var d=p.map(function(i,j){var c=center(i);return (j?'L':'M')+c[0].toFixed(1)+' '+c[1].toFixed(1)}).join(' ');return '<path class="'+cls+'" d="'+d+'"/>'}
+  svg.innerHTML=(R.same?'':pth(R.hab,'hab'))+pth(R.rec,'rec')}
+function renderAll(){var R=route();renderCells(R);renderSel();renderNet();renderRoute(R)}
+
+/* construir interfaz */
+var cells=$('#cells');
+ids.forEach(function(id,i){var b=document.createElement('button');b.type='button';b.className='cell lv0';b.innerHTML='<b>'+id+'</b><span class="v"></span><span class="e"></span>';
+  b.addEventListener('click',function(){sel=i;renderAll()});cells.appendChild(b)});
+NAMES.forEach(function(n,j){var b=document.createElement('button');b.type='button';b.textContent=n;b.style.setProperty('--c','var(--l'+j+')');
+  b.addEventListener('click',function(){S[sel].target=j;renderSel()});$('#setl').appendChild(b)});
+['#org','#dst'].forEach(function(s){ids.forEach(function(id,i){var o=document.createElement('option');o.value=i;o.textContent=id;$(s).appendChild(o)})});
+$('#org').value=org;$('#dst').value=dst;
+$('#org').addEventListener('change',function(){org=+this.value;renderAll()});
+$('#dst').addEventListener('change',function(){dst=+this.value;renderAll()});
+$('#loss').addEventListener('input',function(){$('#lossv').textContent=this.value+' %'});
+$('#b-atasco').addEventListener('click',function(){S[5].target=2;S[6].target=2;sel=5;if(!running)play();renderAll()});
+$('#b-clear').addEventListener('click',function(){S.forEach(function(c){c.target=0});renderSel()});
+function play(){running=true;$('#b-play').textContent='❚❚ pausa';$('#b-play').setAttribute('aria-pressed','false');start()}
+function stop(){running=false;$('#b-play').textContent='▶ seguir';$('#b-play').setAttribute('aria-pressed','true');clearInterval(timer)}
+function start(){clearInterval(timer);timer=setInterval(tick,+$('#vel').value)}
+$('#b-play').addEventListener('click',function(){running?stop():play()});
+$('#vel').addEventListener('change',function(){if(running)start()});
+var rz;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){renderRoute()},150)});
+document.addEventListener('visibilitychange',function(){if(document.hidden)clearInterval(timer);else if(running)start()});
+reset();start();
+
+/* ---------- arquitectura: escenarios ---------- */
+var F={
+ 'Lectura normal':[['Cada cruce tiene un sensor (un hilo) que cada segundo mide vehículos y velocidad media.',[0]],['Envía la lectura por UDP al agregador de su zona. UDP no confirma la entrega: es rápido y ligero.',[0,1]],['El hilo receptor solo escucha y mete el datagrama en una cola, para volver a escuchar enseguida.',[1]],['Un hilo procesador la saca de la cola (productor-consumidor) y la añade a la ventana de las cinco últimas lecturas de ese cruce.',[2]],['La media sigue en el mismo nivel, así que no se avisa a nadie. El servicio central no se entera de nada.',[2]]],
+ 'Cambio de nivel':[['La media de la ventana cruza un umbral: por ejemplo baja de 15 km/h con 25 vehículos o más.',[2]],['La regla clasifica el cruce como congestionado. Es un evento derivado, calculado a partir de lecturas sueltas.',[2]],['Como el nivel ha cambiado, el agregador llama por RMI a un método del servicio central.',[2,3]],['El central guarda el último estado de ese cruce.',[3]],['Desde ese momento el algoritmo de rutas usa el nuevo factor de tiempo para ese cruce.',[3]]],
+ 'Petición de ruta':[['Un conductor (cliente RMI) pide al central una ruta de un cruce a otro.',[4]],['El central ejecuta Dijkstra: entrar en un cruce cuesta el tiempo de la calle por el factor de su nivel.',[3]],['Compara con la ruta habitual y solo propone una alternativa si ahorra tiempo de verdad.',[3]],['Devuelve la recomendación al conductor.',[3,4]]],
+ 'Cuando algo falla':[['UDP pierde un datagrama: no es grave, la siguiente lectura llega un segundo después.',[0,1]],['Si llegan más lecturas de las que un solo hilo receptor puede atender, el receptor es el cuello de botella.',[1]],['Si el central cae, la llamada RMI se hace desde un hilo procesador: ese hilo se bloquea y el aviso puede perderse, porque no hay reenvío.',[2,3]],['Mejoras: cola de salida con reenvío, replicar el servicio central y avisar a los conductores en vez de esperar a que pregunten.',[3,4]]]
+};
+var ly=$$('.ly'),ft=$('#ftabs'),fl=$('#flow');
+Object.keys(F).forEach(function(k){var b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.textContent=k;b.addEventListener('click',function(){showFlow(k)});ft.appendChild(b)});
+function lit(a){ly.forEach(function(n,i){n.classList.toggle('on',a.indexOf(i)>-1)})}
+function showFlow(k){
+  $$('.tab',ft).forEach(function(b){b.setAttribute('aria-selected',b.textContent===k?'true':'false')});
+  fl.innerHTML='';F[k].forEach(function(s,i){var li=document.createElement('li');li.style.animationDelay=(reduced?0:i*70)+'ms';li.textContent=s[0];li.tabIndex=0;
+    var act=function(){$$('li',fl).forEach(function(x,j){x.classList.toggle('on',j===i)});lit(s[1])};
+    li.addEventListener('click',act);li.addEventListener('mouseenter',act);li.addEventListener('focus',act);
+    li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});fl.appendChild(li)});
+  var f=$('li',fl);if(f)f.dispatchEvent(new Event('click'))}
+showFlow('Cambio de nivel');
+
+/* ---------- tarjetas ---------- */
+var D=[['UDP para lecturas, RMI para avisos','Una lectura perdida se compensa con la siguiente un segundo después, así que UDP basta. Un cambio de nivel sí tiene que llegar, y para eso se usa RMI.'],['Solo viajan los cambios de nivel','El agregador procesa las lecturas cerca del origen y solo avisa al central cuando algo cambia. Así el central no se ahoga con datos sin novedad.'],['Un agregador por zona','Cada zona tiene su propio proceso y su puerto. Para crecer se arranca otro agregador, incluso en otra máquina, sin tocar los demás.'],['Cola entre receptor y procesadores','El receptor no procesa: guarda el dato y vuelve a escuchar. Varios procesadores consumen la cola, que es el patrón productor-consumidor.'],['Exclusión mutua donde hace falta','Dos procesadores pueden tocar el mismo cruce a la vez, por eso actualizar su ventana es synchronized y las ventanas viven en un ConcurrentHashMap.'],['Dijkstra con factores de tiempo','Un cruce atascado no se prohíbe, se encarece (×2 o ×5), de modo que se evita cuando hay una alternativa mejor y se atraviesa si no la hay.']];
+var L=[['Punto único de fallo','El servicio central es uno solo. Si cae, nadie recibe rutas. Mejora: replicarlo.'],['Estado solo en memoria','Si el central se reinicia, pierde el último estado de cada cruce hasta que lleguen cambios nuevos. Mejora: persistirlo o reenviar el estado periódicamente.'],['Aviso que puede perderse','La llamada RMI se hace desde un hilo procesador. Si el central no responde, ese hilo espera y el cambio de nivel puede perderse. Mejora: cola de salida con reenvío.'],['Un solo receptor por agregador','Con mucho tráfico el receptor puede saturarse y UDP pierde datagramas sin avisar. Mejora: varios receptores o más agregadores.'],['Umbrales y ventana arbitrarios','Los 15 y 30 km/h y las cinco lecturas son elecciones del diseño, sin histéresis: un cruce en el límite puede oscilar entre niveles. Mejora: margen entre subir y bajar de nivel.'],['El conductor tiene que preguntar','El cliente consulta la ruta, no recibe avisos. Mejora: callbacks de RMI o mensajería de publicación-suscripción.']];
+var S2=[['Arquitectura distribuida en capas','Sensores, agregadores y servicio central, con el reparto de responsabilidades justificado.'],['Concurrencia en Java','Hilos, cola productor-consumidor, synchronized y colecciones concurrentes.'],['Procesamiento de eventos','Ventana deslizante, regla de clasificación y eventos derivados para reducir tráfico.'],['Comunicación entre procesos','Elegir UDP o RMI según lo que se puede perder y lo que no.'],['Algoritmos de grafos','Dijkstra con costes ponderados sobre un mapa de cruces.'],['Análisis crítico de un diseño','Identificar puntos únicos de fallo, cuellos de botella y mejoras razonadas.']];
+function cards(host,data){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML='<p class="n mono">0'+(i+1)+'</p><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
+cards('#dec',D);cards('#lim',L);cards('#sk',S2);
+$$('.rv').forEach(function(el,i){reveal(el,i)});
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-page="index">
 <head>
 <meta charset="utf-8">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adrián Sánchez González · Ciberseguridad</title>
 <meta name="description" content="Portfolio de Adrián Sánchez González: estudiante de Ingeniería Informática y cibercooperante de INCIBE. Hacking, OSINT, análisis forense, ciberinteligencia y riesgos híbridos.">
@@ -21,7 +22,7 @@
 <script>document.documentElement.classList.add('js')</script>
 <style>
 @property --accent{syntax:'<color>';inherits:true;initial-value:#3ddc97}
-:root{--bg:#05080d;--surface:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e8eef6;--muted:#8fa0b5;color-scheme:dark}
+:root{--bg:#05080d;--surface:rgba(var(--fg),.035);--line:rgba(var(--fg),.09);--text:#e8eef6;--muted:#8fa0b5;color-scheme:dark}
 body{--accent:#3ddc97;transition:--accent .6s ease}
 body[data-mode=ataque]{--accent:#ff4d6d}
 body[data-mode=defensa]{--accent:#4da3ff}
@@ -34,7 +35,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 a{color:var(--accent)}
 .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
 main,header,footer,nav,section{position:relative;z-index:1}
-::selection{background:var(--accent);color:#04120b}
+::selection{background:var(--accent);color:var(--ink,#04120b)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 #net{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.75}
 #glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 16%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
@@ -44,6 +45,10 @@ html.js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-be
 html.js .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
 </style>
+<style id="lt">html[data-theme=light] body{--accent:#25845b}html[data-theme=light] body[data-mode=ataque]{--accent:#c73c55}html[data-theme=light] body[data-mode=defensa]{--accent:#3672b2}html[data-theme=light] body[data-mode=inteligencia]{--accent:#7d5fb2}html[data-theme=light] body[data-mode=divulgacion]{--accent:#8c7338}</style>
+<link rel="stylesheet" href="site.css">
+<script src="i18n/index.js"></script>
+<script src="site.js" data-site></script>
 </head>
 <body data-mode="inicio">
 <div id="bar"></div>
@@ -51,7 +56,7 @@ html.js .rv.in{opacity:1;transform:none}
 <div id="glow" aria-hidden="true"></div>
 
 <style>
-.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,8,13,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(var(--bgrgb),.55);border-bottom:1px solid transparent;transition:border-color .3s}
 .nav.sc{border-bottom-color:var(--line)}
 .nav .logo{font-weight:700;color:var(--text);text-decoration:none;font-size:15px;white-space:nowrap}
 .nav .logo b{color:var(--accent)}
@@ -76,7 +81,7 @@ html.js .rv.in{opacity:1;transform:none}
 .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse 1.8s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 .prompt{font-size:14px;color:var(--accent);margin:0 0 10px}
-h1.glitch{position:relative;font-size:clamp(40px,8.5vw,96px);line-height:1;letter-spacing:-.035em;margin:0 0 20px;font-weight:800;background:linear-gradient(100deg,#fff 30%,var(--accent) 120%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;width:fit-content;max-width:100%}
+h1.glitch{position:relative;font-size:clamp(40px,8.5vw,96px);line-height:1;letter-spacing:-.035em;margin:0 0 20px;font-weight:800;background:linear-gradient(100deg,var(--text) 30%,var(--accent) 120%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;width:fit-content;max-width:100%}
 h1.glitch::before,h1.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;-webkit-text-fill-color:currentColor;background:none;opacity:0;pointer-events:none}
 h1.glitch::before{color:#ff4d6d;transform:translate(-3px,0);clip-path:inset(0 0 55% 0)}
 h1.glitch::after{color:#4da3ff;transform:translate(3px,0);clip-path:inset(55% 0 0 0)}
@@ -90,7 +95,7 @@ h1.glitch:hover::before,h1.glitch:hover::after{opacity:.85;animation:gl .45s ste
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-decoration:none;font:600 15px Inter,sans-serif;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
 .btn:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 30px -8px color-mix(in srgb,var(--accent) 60%,transparent)}
-.btn.pri{background:var(--accent);color:#04120b;border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--ink,#04120b);border-color:var(--accent)}
 .btn.pri:hover{box-shadow:0 10px 36px -6px color-mix(in srgb,var(--accent) 80%,transparent)}
 .scroll{margin-top:56px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
 .scroll i{display:block;width:22px;height:34px;border:1.5px solid var(--muted);border-radius:12px;position:relative}
@@ -101,7 +106,7 @@ h1.glitch:hover::before,h1.glitch:hover::after{opacity:.85;animation:gl .45s ste
   <p class="badge mono rv"><span class="dot"></span>Busco prácticas en ciberseguridad</p>
   <p class="prompt mono rv">~/adrian $ whoami</p>
   <h1 class="glitch rv" data-text="Adrián Sánchez González">Adrián Sánchez González</h1>
-  <p class="roles mono rv"><span id="typed"></span><span class="cur"></span></p>
+  <p class="roles mono rv" data-noi18n><span id="typed"></span><span class="cur"></span></p>
   <p class="lead rv">Estudio Ingeniería Informática en la Universidad de Valladolid (campus de Segovia). Me engancha la <b>ciberseguridad</b>: atacar para entender cómo se rompen las cosas, investigar con <b>OSINT</b> y reconstruir lo ocurrido con <b>análisis forense</b>. Además, como <b>cibercooperante de INCIBE</b>, doy charlas y hago concienciación.</p>
   <div class="cta rv">
     <a class="btn pri" href="#perfil">Descubre mi perfil →</a>
@@ -180,7 +185,7 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
 .f{font:500 14px Inter,sans-serif;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;transition:all .2s}
 .f:hover{color:var(--text);border-color:var(--muted)}
-.f[aria-pressed=true]{color:#04120b;background:var(--accent);border-color:var(--accent)}
+.f[aria-pressed=true]{color:var(--ink,#04120b);background:var(--accent);border-color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;align-items:start}
 .card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;transition:border-color .25s,transform .25s;animation:pop .5s both}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
@@ -190,7 +195,7 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
 .morewrap.hid{display:none}
 .mail{color:var(--accent);text-decoration:none;border-bottom:1px dashed color-mix(in srgb,var(--accent) 60%,transparent)}
 .mail:hover{border-bottom-style:solid}
-.copied{color:#3ddc97!important;border-color:#3ddc97!important}
+.copied{color:var(--okc,#3ddc97)!important;border-color:var(--okc,#3ddc97)!important}
 .card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(320px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%)}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
 .card:hover::before{opacity:1}
@@ -228,114 +233,114 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
       <p class="k mono">INCIBE</p>
       <h3>Cibercooperante</h3>
       <p class="d">Doy charlas y hago concienciación en ciberseguridad como cibercooperante de INCIBE.</p>
-      <div class="more"><span class="st">Charlas y concienciación</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Charlas y concienciación</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Divulgación</span><span>Concienciación</span><span>Charlas</span></div><button class="ask" data-cmd="incibe">&gt;_ preguntar en la terminal</button></div></div>
     </article>
     <article class="card" id="c-t4c" data-cat="seg">
       <p class="k mono">Ciberdefensa · Hackathon</p>
       <h3>Talent4Cyber · hackathon del Mando Conjunto del Ciberespacio</h3>
       <p class="d">Participación en equipo en el hackathon universitario de ataque y defensa del MCCE: retos de criptografía y análisis forense.</p>
-      <div class="more"><span class="st">Participación</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Participación</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Ciberdefensa</span><span>Forense</span><span>Criptografía</span><span>Equipo</span></div><button class="ask" data-cmd="hackathon">&gt;_ preguntar en la terminal</button> <a class="ask" href="talent4cyber/" style="display:inline-block;text-decoration:none">Ver el evento →</a></div></div>
     </article>
     <article class="card" id="c-infinity" data-cat="seg">
       <p class="k mono">Hack The Box · Forense</p>
       <h3>«Infinity Edge» · Windows</h3>
       <p class="d">Reto de análisis forense sobre Windows: reconstruir lo ocurrido a partir de las evidencias del sistema.</p>
-      <div class="more"><span class="st">Resuelto ✔</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Resuelto ✔</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Forense</span><span>Windows</span><span>Hack The Box</span></div><button class="ask" data-cmd="infinity">&gt;_ preguntar en la terminal</button> <a class="ask" href="forense-red/" style="display:inline-block;text-decoration:none">Ver metodología →</a></div></div>
     </article>
     <article class="card" id="c-informant" data-cat="seg">
       <p class="k mono">Forense · Autopsy</p>
       <h3>Mr. Informant · fuga de información</h3>
       <p class="d">Caso público del NIST analizado con Autopsy: reconstruir una fuga de información interna a partir de la imagen de un equipo Windows.</p>
-      <div class="more"><span class="st">Analizado con Autopsy</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Analizado con Autopsy</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Forense</span><span>Autopsy</span><span>Windows</span><span>Insider threat</span></div><button class="ask" data-cmd="informant">&gt;_ preguntar en la terminal</button> <a class="ask" href="informant/" style="display:inline-block;text-decoration:none">Ver el método →</a></div></div>
     </article>
     <article class="card" id="c-android" data-cat="seg">
       <p class="k mono">Forense · Móvil</p>
       <h3>Forense de Android con Autopsy</h3>
       <p class="d">De la imagen del teléfono a una conclusión: cifrado, artefactos, fechas y límites. Método, sin respuestas.</p>
-      <div class="more"><span class="st">Método interactivo</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Método interactivo</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Autopsy</span><span>Android</span><span>SQLite</span><span>Cifrado</span></div><button class="ask" data-cmd="android">&gt;_ preguntar en la terminal</button> <a class="ask" href="android-forense/" style="display:inline-block;text-decoration:none">Ver el método →</a></div></div>
     </article>
     <article class="card" id="c-disco" data-cat="seg">
       <p class="k mono">Forense · Recuperación de datos</p>
       <h3>Disco de 2 TB formateado por una TV LG</h3>
       <p class="d">Diagnóstico de un disco que parecía vacío tras pasar por una televisión, y recuperación de sus fotos sin escribir nada en el original.</p>
-      <div class="more"><span class="st">Datos recuperados ✔</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Datos recuperados ✔</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>PhotoRec</span><span>Autopsy</span><span>Linux</span><span>Sistemas de archivos</span></div><button class="ask" data-cmd="disco">&gt;_ preguntar en la terminal</button> <a class="ask" href="recuperacion-datos/" style="display:inline-block;text-decoration:none">Ver el caso →</a></div></div>
     </article>
     <article class="card extra" id="c-htb" data-cat="seg">
       <p class="k mono">Hack The Box</p>
       <h3>Resolviendo retos</h3>
       <p class="d">Resolviendo retos en Hack The Box: es donde practico lo que voy aprendiendo, tanto del lado ofensivo como del defensivo.</p>
-      <div class="more"><span class="st">Práctica continua</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Práctica continua</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Hacking</span><span>Ofensiva</span><span>Defensa</span></div><button class="ask" data-cmd="htb">&gt;_ preguntar en la terminal</button></div></div>
     </article>
     <article class="card extra" id="c-darkweb" data-cat="seg">
       <p class="k mono">Divulgación · Redes de anonimato</p>
       <h3>La dark web, explicada sin leyendas urbanas</h3>
       <p class="d">Capas de internet, mitos, cómo funciona Tor por dentro, usos y breve historia. Trabajo colaborativo de la universidad.</p>
-      <div class="more"><span class="st">Divulgación</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Divulgación</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Tor</span><span>I2P</span><span>Privacidad</span><span>Redacción técnica</span></div><button class="ask" data-cmd="darkweb">&gt;_ preguntar en la terminal</button> <a class="ask" href="dark-web/" style="display:inline-block;text-decoration:none">Ver la explicación →</a></div></div>
     </article>
     <article class="card extra" id="c-tails" data-cat="seg">
       <p class="k mono">Privacidad · OPSEC</p>
       <h3>Tails: privacidad y criterio</h3>
       <p class="d">Cómo funciona un sistema que no deja rastro, qué no puede hacer por ti y cómo decidir ante situaciones delicadas.</p>
-      <div class="more"><span class="st">Uso responsable</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Uso responsable</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Tails</span><span>Tor</span><span>OPSEC</span><span>Criterio</span></div><button class="ask" data-cmd="tails">&gt;_ preguntar en la terminal</button> <a class="ask" href="tails-privacidad/" style="display:inline-block;text-decoration:none">Ver el caso →</a></div></div>
     </article>
     <article class="card extra" id="c-splitweb" data-cat="dev">
       <p class="k mono">Tecnologías Web · PHP y MySQL</p>
       <h3>SplitWeb</h3>
       <p class="d">Aplicación web de gastos compartidos: registro y login, alta y anulación de gastos, balance y liquidación. Arquitectura MVC con patrón PRG y mensajes flash.</p>
-      <div class="more"><span class="st">Proyecto de asignatura</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Proyecto de asignatura</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>PHP</span><span>MySQL</span><span>MVC</span><span>PRG</span><span>Sesiones</span></div><button class="ask" data-cmd="splitweb">&gt;_ preguntar en la terminal</button> <a class="ask" href="splitweb/" style="display:inline-block;text-decoration:none">Probar la demo →</a></div></div>
     </article>
     <article class="card extra" id="c-checkin" data-cat="dev">
       <p class="k mono">Diseño · Idea de proyecto</p>
       <h3>Check-in digital de viajeros</h3>
       <p class="d">Diseño completo de un sistema para registrar y comunicar viajeros dentro de plazo. Idea de proyecto: no llevada a producción.</p>
-      <div class="more"><span class="st">Idea y diseño</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Idea y diseño</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Java</span><span>Spring Boot</span><span>SOAP/XML</span><span>RGPD</span></div><button class="ask" data-cmd="checkin">&gt;_ preguntar en la terminal</button> <a class="ask" href="checkin-viajeros/" style="display:inline-block;text-decoration:none">Ver el diseño →</a></div></div>
     </article>
     <article class="card extra" id="c-trafico" data-cat="dev">
       <p class="k mono">Sistemas Distribuidos</p>
       <h3>Gestión del tráfico urbano</h3>
       <p class="d">Trabajo final de grupo sobre cómo coordinar un sistema distribuido para gestionar el tráfico de una ciudad. Mi parte en la presentación oral: componentes, escalabilidad y conclusiones.</p>
-      <div class="more"><span class="st">Memoria + defensa</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Memoria + defensa</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Sistemas distribuidos</span><span>Trabajo en grupo</span><span>Defensa oral</span></div><button class="ask" data-cmd="trafico">&gt;_ preguntar en la terminal</button> <a class="ask" href="trafico/" style="display:inline-block;text-decoration:none">Probar la simulación →</a></div></div>
     </article>
     <article class="card extra" id="c-perte" data-cat="gest">
       <p class="k mono">Gestión de proyectos</p>
       <h3>Plan de gestión PERTE «Los Arenales»</h3>
       <p class="d">Plan de gestión de un proyecto en grupo. Mi bloque en la defensa: estimación, grafo PERT y camino crítico, cronograma e hitos.</p>
-      <div class="more"><span class="st">Defensa oral</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="more"><span class="st">Defensa oral</span><button class="tg" data-noi18n aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>PERT</span><span>Camino crítico</span><span>Cronograma</span><span>Hitos</span></div><button class="ask" data-cmd="perte">&gt;_ preguntar en la terminal</button> <a class="ask" href="gestion-proyectos/" style="display:inline-block;text-decoration:none">Ver el método →</a></div></div>
     </article>
   </div>
-  <div class="morewrap rv" id="morewrap"><button class="btn" id="morebtn" type="button" aria-expanded="false"><span class="mono">+</span> <span id="moretxt">Ver los otros 7 proyectos</span></button></div>
+  <div class="morewrap rv" id="morewrap"><button class="btn" id="morebtn" data-noi18n type="button" aria-expanded="false"><span class="mono">+</span> <span id="moretxt">Ver los otros 7 proyectos</span></button></div>
 </section>
 
 <style>
-.term{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(3,6,10,.82);box-shadow:0 30px 80px -30px color-mix(in srgb,var(--accent) 45%,transparent);backdrop-filter:blur(6px)}
-.tbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.term{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--termbg,rgba(3,6,10,.82));box-shadow:0 30px 80px -30px color-mix(in srgb,var(--accent) 45%,transparent);backdrop-filter:blur(6px)}
+.tbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(var(--fg),.03)}
 .tbar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}
 .tbar i:nth-child(2){background:#febc2e}
 .tbar i:nth-child(3){background:#28c840}
 .tbar span{margin-left:10px;font-size:12.5px;color:var(--muted)}
 #tout{height:340px;overflow-y:auto;padding:18px 18px 6px;font:400 14px/1.7 'JetBrains Mono',monospace;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .tl{white-space:pre-wrap;word-break:break-word;color:#cfd9e6}
-.tl.cmd{color:#fff}
+.tl.cmd{color:var(--text)}
 .tl.acc{color:var(--accent)}
 .tl.dim{color:var(--muted)}
-.tl.ok{color:#3ddc97}
-.tl.err{color:#ff6b81}
+.tl.ok{color:var(--okc,#3ddc97)}
+.tl.err{color:var(--errc,#ff6b81)}
 #tform{display:flex;align-items:center;gap:10px;padding:10px 18px 16px;font:500 14px 'JetBrains Mono',monospace}
 #tform label{color:var(--accent)}
-#tin{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px;caret-color:var(--accent)}
+#tin{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:16px;caret-color:var(--accent)}
 .chipsrow{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
 .chipsrow button{font:500 13px 'JetBrains Mono',monospace;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;transition:all .2s}
 .chipsrow button:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
@@ -347,7 +352,7 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
   <p class="sub rv">Escribe un comando o pulsa uno de los botones. Si eres de los que prueban cosas, hay un comando escondido pensado para ti.</p>
   <div class="term rv" role="group" aria-label="Terminal interactiva">
     <div class="tbar"><i></i><i></i><i></i><span class="mono">adrian@portfolio: ~</span></div>
-    <div id="tout" aria-live="polite"></div>
+    <div id="tout" data-noi18n aria-live="polite"></div>
     <form id="tform" autocomplete="off"><label for="tin" class="mono">$</label><input id="tin" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="escribe help y pulsa Enter"></form>
   </div>
   <div class="chipsrow rv" id="chips">
@@ -364,7 +369,7 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
 .mq span:hover{color:var(--accent);border-color:var(--accent)}
 @keyframes mq{to{transform:translateX(-50%)}}
 </style>
-<div class="mq rv" aria-label="Áreas de trabajo"><div id="mq"></div></div>
+<div class="mq rv" aria-label="Áreas de trabajo"><div id="mq" data-noi18n></div></div>
 
 <style>
 .final{position:relative;text-align:center;border-radius:28px;padding:clamp(36px,7vw,72px) clamp(20px,5vw,60px);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 14%,transparent),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);overflow:hidden}
@@ -382,7 +387,7 @@ footer{max-width:1040px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
     <p>Busco <b>prácticas en ciberseguridad</b>. Me gusta atacar, investigar y explicar, y no me asusta tocar varias áreas. Escríbeme a <a class="mail" href="mailto:adriansanchezgonzalez27@gmail.com">adriansanchezgonzalez27@gmail.com</a> o encuéntrame en LinkedIn como <b>Adrián Sánchez González</b>, Universidad de Valladolid.</p>
     <div class="cta">
       <a class="btn pri" href="mailto:adriansanchezgonzalez27@gmail.com?subject=Contacto%20desde%20tu%20portfolio">✉ Escríbeme</a>
-      <button class="btn" id="copymail" type="button" data-mail="adriansanchezgonzalez27@gmail.com"><span class="mono">⧉</span> <span id="copytxt">Copiar correo</span></button>
+      <button class="btn" id="copymail" data-noi18n type="button" data-mail="adriansanchezgonzalez27@gmail.com"><span class="mono">⧉</span> <span id="copytxt">Copiar correo</span></button>
       <button class="btn" id="hire" type="button"><span class="mono">&gt;_</span> Pruébame: sudo contratar</button>
     </div>
   </div>
@@ -393,6 +398,7 @@ footer{max-width:1040px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 (function(){
 'use strict';
 var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var S=window.SITE||{t:function(x){return x},onLang:function(){}};
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 
@@ -447,13 +453,14 @@ var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(funct
 size();if(reduced){draw()}else{loop()}
 
 /* texto que se escribe solo */
-var roles=['Estudiante de Ingeniería Informática','Cibercooperante en INCIBE','Hacking · OSINT · Análisis forense','Ciberinteligencia y riesgos híbridos'];
+var rolesES=['Estudiante de Ingeniería Informática','Cibercooperante en INCIBE','Hacking · OSINT · Análisis forense','Ciberinteligencia y riesgos híbridos'];
+var roles=function(){return rolesES.map(function(x){return S.t(x)})};
 var typed=$('#typed');
 async function typeLoop(){
-  if(reduced){typed.textContent=roles[0];return}
+  if(reduced){typed.textContent=roles()[0];S.onLang(function(){typed.textContent=roles()[0]});return}
   var i=0;
   while(true){
-    var t=roles[i%roles.length];
+    var R=roles(),t=R[i%R.length];
     for(var k=1;k<=t.length;k++){typed.textContent=t.slice(0,k);await sleep(48)}
     await sleep(1700);
     for(var k2=t.length;k2>=0;k2--){typed.textContent=t.slice(0,k2);await sleep(22)}
@@ -484,7 +491,7 @@ cards.forEach(function(c,i){
   c.style.animationDelay=i*60+'ms';
   c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
   var tg=$('.tg',c);
-  tg.addEventListener('click',function(){var o=c.classList.toggle('open');tg.setAttribute('aria-expanded',o);tg.firstChild.textContent=o?'Ver menos ':'Ver más '});
+  tg.addEventListener('click',function(){var o=c.classList.toggle('open');tg.setAttribute('aria-expanded',o);tg.firstChild.textContent=S.t(o?'Ver menos':'Ver más')+' '});
 });
 var grid=$('#grid'),morebtn=$('#morebtn'),morewrap=$('#morewrap'),expanded=false,curF='all';
 var nExtra=$$('.card.extra').length;
@@ -493,7 +500,7 @@ function applyCollapse(){
   grid.classList.toggle('collapsed',col);
   morewrap.classList.toggle('hid',curF!=='all');
   morebtn.setAttribute('aria-expanded',expanded?'true':'false');
-  $('#moretxt').textContent=expanded?'Ver menos proyectos':'Ver los otros '+nExtra+' proyectos';
+  $('#moretxt').textContent=expanded?S.t('Ver menos proyectos'):S.t('Ver los otros {n} proyectos').replace('{n}',nExtra);
 }
 function filter(f){
   curF=f;applyCollapse();
@@ -507,10 +514,11 @@ function filter(f){
 $$('.f').forEach(function(b){b.addEventListener('click',function(){filter(b.dataset.f)})});
 morebtn.addEventListener('click',function(){expanded=!expanded;applyCollapse();if(expanded){var f=$$('.card.extra')[0];if(f&&!reduced){f.scrollIntoView({behavior:'smooth',block:'center'})}}});
 applyCollapse();
+S.onLang(function(){buildMq();applyCollapse();cards.forEach(function(c){var tg=$('.tg',c);tg.firstChild.textContent=S.t(c.classList.contains('open')?'Ver menos':'Ver más')+' '});var ct=$('#copytxt');if(ct)ct.textContent=S.t('Copiar correo')});
 function goCard(id){
   expanded=true;filter('all');
   var c=document.getElementById(id);if(!c)return;
-  c.classList.add('open');var tg=$('.tg',c);tg.setAttribute('aria-expanded','true');tg.firstChild.textContent='Ver menos ';
+  c.classList.add('open');var tg=$('.tg',c);tg.setAttribute('aria-expanded','true');tg.firstChild.textContent=S.t('Ver menos')+' ';
   c.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
   c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');
 }
@@ -548,8 +556,8 @@ function run(raw){
     line('$ '+raw.trim(),'cmd');
     if(cmd==='clear'){out.textContent='';return}
     var r=C[cmd];
-    if(!r){line('comando no encontrado: '+cmd+'. Escribe help.','err');return}
-    for(var i=0;i<r.length;i++){var l=r[i];line(Array.isArray(l)?l[0]:l,Array.isArray(l)?l[1]:'');if(!reduced)await sleep(cmd==='sudo contratar'?420:45)}
+    if(!r){line(S.t('comando no encontrado: {c}. Escribe help.').replace('{c}',cmd),'err');return}
+    for(var i=0;i<r.length;i++){var l=r[i];line(S.t(Array.isArray(l)?l[0]:l),Array.isArray(l)?l[1]:'');if(!reduced)await sleep(cmd==='sudo contratar'?420:45)}
   });
   return queue;
 }
@@ -562,20 +570,21 @@ function toTerm(cmd){run(cmd);$('#terminal').scrollIntoView({behavior:reduced?'a
 $$('[data-cmd]').forEach(function(b){b.addEventListener('click',function(){toTerm(b.dataset.cmd)})});
 $('#hire').addEventListener('click',function(){toTerm('sudo contratar')});
 (function(){var b=$('#copymail'),t=$('#copytxt');if(!b)return;
-  function ok(){t.textContent='¡Copiado!';b.classList.add('copied');setTimeout(function(){t.textContent='Copiar correo';b.classList.remove('copied')},1800)}
+  function ok(){t.textContent=S.t('¡Copiado!');b.classList.add('copied');setTimeout(function(){t.textContent=S.t('Copiar correo');b.classList.remove('copied')},1800)}
   b.addEventListener('click',function(){var m=b.dataset.mail;
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(m).then(ok,function(){t.textContent=m})}
     else{t.textContent=m}});
 })();
 queue=queue.then(async function(){
   var intro=[['Bienvenido/a. Soy Adrián.','acc'],['Escribe un comando o pulsa uno de los botones de abajo. Prueba con «help».','dim']];
-  for(var i=0;i<intro.length;i++){line(intro[i][0],intro[i][1]);if(!reduced)await sleep(300)}
+  for(var i=0;i<intro.length;i++){line(S.t(intro[i][0]),intro[i][1]);if(!reduced)await sleep(300)}
 });
 
 /* cinta de áreas */
 var areas=['Hacking y ofensiva','OSINT','Análisis forense','Ciberinteligencia','Riesgos híbridos','Respuesta a incidentes','Hack The Box','Charlas y concienciación','PHP · MySQL · MVC','Sistemas distribuidos','Gestión de proyectos'];
 var mq=$('#mq');
-areas.concat(areas).forEach(function(a){var s=document.createElement('span');s.textContent=a;mq.appendChild(s)});
+function buildMq(){mq.textContent='';areas.concat(areas).forEach(function(a){var s=document.createElement('span');s.textContent=S.t(a);mq.appendChild(s)})}
+buildMq();
 })();
 </script>
 </body>

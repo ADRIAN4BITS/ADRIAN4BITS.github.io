@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-page="gestion-proyectos">
 <head>
 <meta charset="utf-8">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planificación de proyectos TI: del EDT al camino crítico · Adrián Sánchez González</title>
 <meta name="description" content="Método de planificación de un proyecto TI: EDT, estimación por tres puntos, red PERT, camino crítico, hitos y riesgos. Con calculadora y simulador interactivos.">
@@ -14,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js')</script>
 <style>
-:root{--bg:#05080d;--surface:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#ffb454;--crit:#ff4d6d;--blue:#4da3ff;--ok:#3ddc97;color-scheme:dark}
+:root{--bg:#05080d;--surface:rgba(var(--fg),.035);--line:rgba(var(--fg),.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#ffb454;--crit:#ff4d6d;--blue:#4da3ff;--ok:#3ddc97;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -22,7 +23,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 a{color:var(--accent)}
 .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
 main,header,footer,nav,section{position:relative;z-index:1}
-::selection{background:var(--accent);color:#1a1000}
+::selection{background:var(--accent);color:var(--ink,#1a1000)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}
 #glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 14%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
@@ -31,7 +32,7 @@ html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-be
 html.js .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
 
-.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,8,13,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(var(--bgrgb),.55);border-bottom:1px solid transparent;transition:border-color .3s}
 .nav.sc{border-bottom-color:var(--line)}
 .nav .back{color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
 .nav .back b{color:var(--accent)}
@@ -67,7 +68,7 @@ h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;ma
 .detail h3 span{color:var(--accent);font:500 14px 'JetBrains Mono',monospace;margin-right:10px}
 .detail h4{margin:0 0 6px;font:600 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 .detail p{margin:0;color:var(--muted);font-size:15.5px}
-.detail code,.fx{font-family:'JetBrains Mono',monospace;color:var(--text);background:rgba(255,255,255,.06);border-radius:6px;padding:1px 7px;font-size:.92em}
+.detail code,.fx{font-family:'JetBrains Mono',monospace;color:var(--text);background:rgba(var(--fg),.06);border-radius:6px;padding:1px 7px;font-size:.92em}
 .detail>div{animation:fadeup .45s both}
 @keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (max-width:800px){.detail{grid-template-columns:1fr}}
@@ -79,7 +80,7 @@ h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;ma
 .lab{border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(18px,4vw,32px)}
 .lab h3{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
 .lab>p{margin:0 0 20px;color:var(--muted);font-size:15.5px}
-.tag{display:inline-block;font:600 11.5px 'JetBrains Mono',monospace;color:#1a1000;background:var(--accent);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+.tag{display:inline-block;font:600 11.5px 'JetBrains Mono',monospace;color:var(--ink,#1a1000);background:var(--accent);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
 
 /* calculadora PERT */
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
@@ -87,10 +88,10 @@ h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;ma
 .sl{display:grid;grid-template-columns:130px 1fr 52px;gap:12px;align-items:center;margin:0 0 12px;font-size:14.5px;color:var(--muted)}
 .sl output{font:600 14px 'JetBrains Mono',monospace;color:var(--text);text-align:right}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:var(--line);outline-offset:6px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid #05080d;box-shadow:0 0 0 1px var(--accent);cursor:pointer}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid #05080d;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--accent);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);cursor:pointer}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.kpi{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px}
+.kpi{border:1px solid var(--line);border-radius:14px;background:rgba(var(--fg),.03);padding:14px 16px}
 .kpi small{display:block;font:500 11.5px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .kpi b{display:block;font-size:30px;letter-spacing:-.02em;color:var(--accent);line-height:1.2}
 .kpi em{font-style:normal;font-size:12.5px;color:var(--muted)}
@@ -106,15 +107,15 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 /* simulador CPM */
 .sim{display:grid;gap:6px}
 .row{display:grid;grid-template-columns:28px 112px 1fr;gap:10px;align-items:center}
-.row .id{font:700 14px 'JetBrains Mono',monospace;text-align:center;border-radius:8px;padding:4px 0;background:rgba(255,255,255,.06);color:var(--text)}
-.row.c .id{background:var(--crit);color:#1a0006}
-.step2{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03)}
+.row .id{font:700 14px 'JetBrains Mono',monospace;text-align:center;border-radius:8px;padding:4px 0;background:rgba(var(--fg),.06);color:var(--text)}
+.row.c .id{background:var(--crit);color:var(--ink,#1a0006)}
+.step2{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(var(--fg),.03)}
 .step2 button{width:32px;height:32px;border:0;background:none;color:var(--accent);font:700 18px 'JetBrains Mono',monospace;cursor:pointer;transition:background .2s}
 .step2 button:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .step2 span{font:600 13px 'JetBrains Mono',monospace}
-.track{position:relative;height:30px;border-radius:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4.1666%)}
-.bar{position:absolute;top:3px;height:24px;border-radius:7px;background:var(--blue);display:flex;align-items:center;padding-left:8px;font:600 11.5px 'JetBrains Mono',monospace;color:#001326;transition:left .35s,width .35s,background .3s;overflow:hidden;white-space:nowrap}
-.row.c .bar{background:var(--crit);color:#1a0006}
+.track{position:relative;height:30px;border-radius:8px;background:repeating-linear-gradient(90deg,rgba(var(--fg),.04) 0 1px,transparent 1px 4.1666%)}
+.bar{position:absolute;top:3px;height:24px;border-radius:7px;background:var(--blue);display:flex;align-items:center;padding-left:8px;font:600 11.5px 'JetBrains Mono',monospace;color:var(--ink,#001326);transition:left .35s,width .35s,background .3s;overflow:hidden;white-space:nowrap}
+.row.c .bar{background:var(--crit);color:var(--ink,#1a0006)}
 .slk{position:absolute;top:11px;height:8px;border-radius:5px;border:1px dashed color-mix(in srgb,var(--blue) 70%,transparent);border-left:0;transition:left .35s,width .35s}
 .preds{font:500 11.5px 'JetBrains Mono',monospace;color:var(--muted)}
 .out{margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -131,7 +132,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .rk th{font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 .rk td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .rk td.r{text-align:right;font:600 14px 'JetBrains Mono',monospace}
-.rk input[type=number]{width:104px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 8px;font:500 14px 'JetBrains Mono',monospace}
+.rk input[type=number]{width:104px;background:rgba(var(--fg),.04);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 8px;font:500 14px 'JetBrains Mono',monospace}
 .rk .pc{display:flex;gap:10px;align-items:center;min-width:150px}
 .rk .pc output{font:600 13px 'JetBrains Mono',monospace;width:38px}
 .tot{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
@@ -149,10 +150,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .card p{margin:0;color:var(--muted);font-size:14.5px}
 .final{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,transparent),var(--surface));padding:clamp(24px,5vw,44px);color:var(--muted)}
 .final h3{color:var(--text);margin:0 0 10px;font-size:22px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#1a1000;text-decoration:none;font:600 15px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--ink,#1a1000);text-decoration:none;font:600 15px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 34px -8px var(--accent)}
 footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </style>
+<style id="lt">html[data-theme=light]{--accent:#8c632e}</style>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" data-site></script>
 </head>
 <body>
 <div id="bar"></div>

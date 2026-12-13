@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplitWeb: gastos compartidos en PHP y MySQL · Adrián Sánchez González</title>
+<meta name="description" content="SplitWeb, aplicación web de gastos compartidos (PHP, MySQL, MVC, PRG). Arquitectura, modelo de datos, decisiones de diseño y una demo interactiva del balance y la liquidación.">
+<meta name="theme-color" content="#05080d">
+<meta property="og:title" content="SplitWeb: gastos compartidos en PHP y MySQL">
+<meta property="og:description" content="Demo interactiva del balance y la liquidación, arquitectura MVC + PRG y decisiones de diseño.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23b388ff'%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--bg:#05080d;--surface:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#b388ff;--pos:#3ddc97;--neg:#ff6b81;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 500px at 90% -10%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 60%),radial-gradient(700px 500px at 0% 60%,color-mix(in srgb,var(--pos) 7%,transparent),transparent 60%)}
+a{color:var(--accent)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+main,header,footer,nav,section{position:relative;z-index:1}
+::selection{background:var(--accent);color:#120824}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 15%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 12px var(--accent)}
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
+
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,8,13,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-bottom-color:var(--line)}
+.nav .back{color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav .back b{color:var(--accent)}
+.nav ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .2s,background .2s}
+.nav a.l:hover{color:var(--text);background:var(--surface)}
+
+.hero{max-width:1000px;margin:0 auto;padding:clamp(48px,9vh,100px) 24px 40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.pills span{font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+h1{font-size:clamp(34px,6.2vw,66px);line-height:1.05;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),var(--pos) 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{max-width:690px;font-size:clamp(16px,2vw,19px);color:var(--muted);margin:0 0 26px}
+.lead b{color:var(--text);font-weight:600}
+.notice{display:flex;gap:14px;align-items:flex-start;max-width:720px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--surface);padding:14px 18px;font-size:14.5px;color:var(--muted)}
+.notice b{color:var(--text)}
+.notice i{font-style:normal;color:var(--accent);font-size:18px;line-height:1.4}
+
+section.s{max-width:1000px;margin:0 auto;padding:56px 24px}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;font-weight:600}
+.eyebrow::before{content:"// ";opacity:.6}
+h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+.sub{color:var(--muted);max-width:640px;margin:0 0 30px;font-size:17px}
+.sub code,.lab code,.card code{font-family:'JetBrains Mono',monospace;color:var(--text);background:rgba(255,255,255,.06);border-radius:6px;padding:1px 7px;font-size:.9em}
+
+/* demo */
+.lab{border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(16px,3.5vw,30px)}
+.dbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:0 0 20px;padding-bottom:18px;border-bottom:1px dashed var(--line)}
+.who{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--muted)}
+.who select{font:600 14px Inter,sans-serif;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.who select:focus-visible{outline-offset:2px}
+.mini{font:500 13px 'JetBrains Mono',monospace;color:var(--accent);background:none;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .2s}
+.mini:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:860px){.dgrid{grid-template-columns:1fr}}
+.pnl{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);padding:18px}
+.pnl h3{margin:0 0 12px;font-size:15px;letter-spacing:.02em;font-family:'JetBrains Mono',monospace;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fld{margin:0 0 12px}
+.fld label{display:block;font-size:13.5px;color:var(--muted);margin:0 0 5px}
+.fld input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font:500 16px Inter,sans-serif}
+.fld input:focus-visible{outline-offset:1px}
+.fld.bad input{border-color:var(--neg)}
+.err{display:none;color:var(--neg);font-size:13px;margin-top:5px}
+.fld.bad .err{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#120824;text-decoration:none;font:600 14.5px Inter,sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px var(--accent)}
+.btn.ghost{background:none;color:var(--text);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent);box-shadow:none}
+.btn.warn{background:var(--pos);border-color:var(--pos);color:#04120b}
+table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
+table.tb th{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.tb td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.tb .r{text-align:right;font-variant-numeric:tabular-nums}
+.tb button{font:500 12.5px 'JetBrains Mono',monospace;color:var(--neg);background:none;border:1px solid color-mix(in srgb,var(--neg) 45%,transparent);border-radius:8px;padding:4px 10px;cursor:pointer}
+.tb button:hover:not(:disabled){background:color-mix(in srgb,var(--neg) 16%,transparent)}
+.tb button:disabled{opacity:.3;cursor:not-allowed}
+.tb tr.new{animation:rowin .6s}
+@keyframes rowin{from{background:color-mix(in srgb,var(--accent) 28%,transparent)}to{background:transparent}}
+.pos{color:var(--pos);font-weight:600}.neg{color:var(--neg);font-weight:600}.zero{color:var(--muted)}
+.sum{margin:0 0 12px;font-size:14.5px;color:var(--muted)}
+.sum b{color:var(--text)}
+.alert{min-height:46px;margin:0 0 16px;padding:11px 16px;border-radius:12px;border:1px solid var(--line);font-size:14.5px;color:var(--muted);transition:background .3s,border-color .3s,color .3s}
+.alert.ok{background:color-mix(in srgb,var(--pos) 12%,transparent);border-color:color-mix(in srgb,var(--pos) 50%,transparent);color:var(--text)}
+.alert.ko{background:color-mix(in srgb,var(--neg) 12%,transparent);border-color:color-mix(in srgb,var(--neg) 50%,transparent);color:var(--text)}
+.hist{margin-top:12px;font-size:13px;color:var(--muted)}
+.hint{margin:18px 0 0;font-size:14.5px;color:var(--muted)}
+.hint b{color:var(--text)}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,4,8,.7);backdrop-filter:blur(4px)}
+.modal[hidden]{display:none}
+.modal div{max-width:420px;width:100%;border:1px solid var(--line);border-radius:18px;background:#0b1018;padding:26px;box-shadow:0 30px 80px -20px #000;animation:pop .3s}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.modal h4{margin:0 0 8px;font-size:20px}
+.modal p{margin:0 0 20px;color:var(--muted);font-size:15px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end}
+
+/* arquitectura */
+.layers{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:0 0 22px}
+.ly{position:relative;font:600 12.5px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 6px;margin:0 8px;text-align:center;line-height:1.3;transition:all .3s}
+.ly small{display:block;font:500 10.5px 'JetBrains Mono',monospace;opacity:.6;margin-top:4px}
+.ly:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:17px;height:2px;background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 8px);background-size:16px 2px;animation:dash 1s linear infinite;opacity:.6}
+@keyframes dash{to{background-position:16px 0}}
+.ly.on{color:#fff;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:0 0 0 1px var(--accent),0 12px 34px -12px var(--accent);transform:translateY(-3px)}
+@media (max-width:800px){.layers{grid-template-columns:repeat(3,1fr);gap:14px 0}.ly:nth-child(3)::after{display:none}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tab{font:600 14px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;transition:all .25s}
+.tab:hover{color:var(--text);transform:translateY(-2px)}
+.tab[aria-selected=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 10px 36px -14px var(--accent)}
+.flow{list-style:none;margin:0;padding:0;counter-reset:s}
+.flow li{counter-increment:s;position:relative;display:flex;gap:14px;align-items:flex-start;padding:13px 16px;margin:0 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);cursor:pointer;transition:all .25s;animation:fadeup .45s both}
+.flow li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12.5px 'JetBrains Mono',monospace;background:rgba(255,255,255,.07);color:var(--text)}
+.flow li:hover{color:var(--text)}
+.flow li.on{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.flow li.on::before{background:var(--accent);color:#120824}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* modelo */
+.er{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+@media (max-width:800px){.er{grid-template-columns:1fr}}
+.ent{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.ent h3{margin:0;padding:12px 18px;font:700 14px 'JetBrains Mono',monospace;letter-spacing:.1em;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--text)}
+.ent ul{list-style:none;margin:0;padding:6px 0}
+.ent li{display:flex;justify-content:space-between;gap:10px;padding:8px 18px;font-size:14.5px;border-bottom:1px solid var(--line);color:var(--muted)}
+.ent li:last-child{border:0}
+.ent li b{color:var(--text);font-weight:600}
+.ent li em{font:500 11.5px 'JetBrains Mono',monospace;color:var(--accent);font-style:normal;white-space:nowrap}
+.rel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center;font:500 12.5px 'JetBrains Mono',monospace;color:var(--muted)}
+.rel .dm{width:74px;height:74px;transform:rotate(45deg);border:2px solid var(--accent);border-radius:10px;display:grid;place-items:center;margin:14px 0}
+.rel .dm span{transform:rotate(-45deg);color:var(--text);font-weight:700;font-size:11.5px}
+.deriv{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.deriv span{font:500 13.5px 'JetBrains Mono',monospace;color:var(--text);border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:10px;padding:8px 14px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .25s,transform .25s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card .n{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);margin:0 0 8px}
+.card h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools span{font:500 14px 'JetBrains Mono',monospace;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 15px;transition:all .2s}
+.tools span:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
+.final{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,transparent),var(--surface));padding:clamp(24px,5vw,44px);color:var(--muted)}
+.final h3{color:var(--text);margin:0 0 10px;font-size:22px}
+footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="back mono" href="../">← <b>adrian</b>.sec</a>
+  <ul>
+    <li><a class="l" href="#demo">Demo</a></li>
+    <li><a class="l" href="#arquitectura">Arquitectura</a></li>
+    <li><a class="l" href="#datos">Datos</a></li>
+    <li><a class="l" href="#decisiones">Decisiones</a></li>
+    <li><a class="l" href="#depuracion">Depuración</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="pills mono rv"><span>Tecnologías Web</span><span>PHP</span><span>MySQL</span><span>MVC + PRG</span><span>jQuery</span></div>
+  <h1 class="rv"><em>SplitWeb</em>: gastos compartidos, de la base de datos al navegador</h1>
+  <p class="lead rv">Aplicación web de la asignatura Tecnologías Web (UVa): varios usuarios registran los gastos que adelantan, ven <b>quién debe a quién</b> y los <b>liquidan</b>. Construida con PHP y MySQL siguiendo la arquitectura de los laboratorios: controlador frontal, MVC y patrón PRG.</p>
+  <div class="notice rv"><i>ⓘ</i><div>El código está en un repositorio privado de la asignatura. Aquí explico la arquitectura y las decisiones, y puedes jugar con una <b>demo en JavaScript</b> que usa la misma lógica de saldos. Si te interesa ver el código, puedo enseñarlo.</div></div>
+</header>
+
+<section class="s" id="demo">
+  <p class="eyebrow mono rv">Pruébalo</p>
+  <h2 class="t rv">El balance de SplitWeb,<br>en tu navegador.</h2>
+  <p class="sub rv">Registra gastos como cualquiera de los tres usuarios, intenta anular el gasto de otro y liquida las cuentas. Es una réplica de la lógica, no la aplicación real.</p>
+  <div class="lab rv">
+    <div class="dbar">
+      <div class="who"><label for="me">Sesión iniciada como</label><select id="me"><option value="ana">Ana</option><option value="luis">Luis</option><option value="marta">Marta</option></select></div>
+      <button class="mini" id="reset" type="button">↺ reiniciar demo</button>
+    </div>
+    <div class="alert" id="alert" role="status" aria-live="polite">Aquí aparecerán los avisos, igual que los de la aplicación.</div>
+    <div class="dgrid">
+      <div>
+        <div class="pnl">
+          <h3>Registrar gasto</h3>
+          <form id="fg" novalidate>
+            <div class="fld" id="fc"><label for="concepto">Concepto</label><input id="concepto" type="text" autocomplete="off" placeholder="Ej.: Cena"><div class="err" id="ec"></div></div>
+            <div class="fld" id="fi"><label for="importe">Importe (€)</label><input id="importe" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 12,50"><div class="err" id="ei"></div></div>
+            <button class="btn" type="submit">Registrar gasto</button>
+          </form>
+        </div>
+        <div class="pnl" style="margin-top:16px">
+          <h3>Gastos pendientes</h3>
+          <table class="tb" id="tg"><thead><tr><th>Concepto</th><th>Pagador</th><th class="r">Importe</th><th></th></tr></thead><tbody></tbody></table>
+          <p class="hist" id="hist"></p>
+        </div>
+      </div>
+      <div class="pnl">
+        <h3>Balance</h3>
+        <p class="sum" id="sum"></p>
+        <table class="tb" id="tbl"><thead><tr><th>Usuario</th><th class="r">Ha adelantado</th><th class="r">Saldo</th></tr></thead><tbody></tbody></table>
+        <div style="margin-top:16px" id="liq"></div>
+      </div>
+    </div>
+    <p class="hint"><b>Prueba esto:</b> con la sesión de Ana ya hay una cena de 60 €. Cambia a Luis, registra un gasto e intenta anular el de Ana: solo puede anular gastos el pagador. Después liquida y mira cómo los gastos dejan de computar.</p>
+  </div>
+</section>
+
+<section class="s" id="arquitectura">
+  <p class="eyebrow mono rv">Arquitectura</p>
+  <h2 class="t rv">Qué pasa entre un clic<br>y la pantalla siguiente.</h2>
+  <p class="sub rv">Elige una acción y recorre sus pasos. Se iluminan las capas que intervienen.</p>
+  <div class="layers rv" id="layers">
+    <div class="ly">Navegador<small>formularios · jQuery</small></div>
+    <div class="ly">index.php<small>controlador frontal</small></div>
+    <div class="ly">Controlador<small>valida y decide</small></div>
+    <div class="ly">Modelo<small>consultas</small></div>
+    <div class="ly">MySQL<small>usuario · gasto</small></div>
+    <div class="ly">Vista<small>plantilla · alertas</small></div>
+  </div>
+  <div class="tabs rv" id="ftabs" role="tablist" aria-label="Acciones"></div>
+  <ol class="flow rv" id="flow"></ol>
+</section>
+
+<section class="s" id="datos">
+  <p class="eyebrow mono rv">Modelo de datos</p>
+  <h2 class="t rv">Dos entidades<br>y una relación.</h2>
+  <p class="sub rv">Quien registra un gasto es quien lo <b>adelanta</b>: los demás le deben su parte. Por eso una sola relación basta para saber quién es el pagador.</p>
+  <div class="er rv">
+    <div class="ent"><h3>USUARIO</h3><ul>
+      <li><b>email</b><em>identificador</em></li><li><b>contraseña</b><em>se guarda su hash</em></li><li><b>nombre completo</b><em></em></li><li><b>alias</b><em></em></li></ul></div>
+    <div class="rel"><span>USUARIO (0,N)</span><div class="dm"><span>REGISTRA</span></div><span>GASTO (1,1)</span><span style="color:var(--accent)">rol: pagador</span></div>
+    <div class="ent"><h3>GASTO</h3><ul>
+      <li><b>id</b><em>identificador</em></li><li><b>concepto</b><em>máx. 100</em></li><li><b>importe</b><em>2 decimales</em></li><li><b>fecha de registro</b><em></em></li><li><b>liquidado</b><em></em></li></ul></div>
+  </div>
+  <div class="deriv rv"><span>cuota = total de gastos activos ÷ nº de usuarios</span><span>saldo(u) = adelantado(u) − cuota</span></div>
+  <p class="sub rv" style="margin:14px 0 0;font-size:15.5px">La cuota y el saldo son <b>atributos derivados</b>: no se guardan, se calculan al consultar, porque cambian con cada gasto nuevo, anulado o liquidado.</p>
+</section>
+
+<section class="s" id="decisiones">
+  <p class="eyebrow mono rv">Decisiones de diseño</p>
+  <h2 class="t rv">Por qué está hecho así.</h2>
+  <div class="grid" id="dec"></div>
+</section>
+
+<section class="s" id="depuracion">
+  <p class="eyebrow mono rv">Depuración real</p>
+  <h2 class="t rv">Los problemas que me encontré<br>y cómo los resolví.</h2>
+  <p class="sub rv">Trabajé directamente en el servidor de la universidad, por SSH, con VS Code conectado en remoto, y sincronicé con un repositorio de GitHub. Esto es lo que salió mal por el camino.</p>
+  <div class="grid" id="bug"></div>
+</section>
+
+<section class="s" id="stack">
+  <p class="eyebrow mono rv">Tecnologías y entorno</p>
+  <div class="tools rv"><span>PHP</span><span>MySQL</span><span>Apache</span><span>MVC</span><span>Patrón PRG</span><span>Sesiones PHP</span><span>Bootstrap 3</span><span>jQuery</span><span>jQuery Validate</span><span>SSH</span><span>VS Code Remote-SSH</span><span>Git y GitHub</span></div>
+</section>
+
+<section class="s" id="skills">
+  <p class="eyebrow mono rv">Habilidades demostradas</p>
+  <h2 class="t rv">En diez segundos.</h2>
+  <div class="grid" id="sk"></div>
+</section>
+
+<section class="s">
+  <div class="final rv">
+    <h3>¿Quieres ver el resto de mi trabajo?</h3>
+    <p style="margin:0 0 20px">Además de desarrollo web practico ofensiva, OSINT y forense, y doy charlas como cibercooperante de INCIBE. Busco prácticas en ciberseguridad.</p>
+    <a class="btn" href="../">Volver al portfolio →</a>
+  </div>
+</section>
+<footer class="mono"><span>© 2026 Adrián Sánchez González</span><span>Demo en JavaScript con la lógica de saldos · no es la aplicación real</span></footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div><h4 id="mt">¿Liquidar los gastos?</h4><p>Los gastos pendientes dejarán de computar en el balance, pero se conservan como historial.</p>
+  <div class="acts"><button class="btn ghost" id="mno" type="button">Cancelar</button><button class="btn warn" id="msi" type="button">Sí, liquidar</button></div></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+/* progreso, nav, aparición, foco */
+var bar=$('#bar'),nav=$('#nav'),glow=$('#glow');
+function onScroll(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')';nav.classList.toggle('sc',h.scrollTop>10)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){glow.style.opacity=1;glow.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'}},{passive:true});
+document.addEventListener('mouseleave',function(){glow.style.opacity=0});
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08}):null;
+function reveal(el,i){if(io){el.style.transitionDelay=((i||0)%4)*60+'ms';io.observe(el)}else el.classList.add('in')}
+
+/* fondo: símbolos de euro que flotan */
+var cv=$('#bg'),cx=cv.getContext('2d'),W,H,coins=[];
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  coins=[];var n=Math.round(Math.min(34,W*H/38000));
+  for(var i=0;i<n;i++)coins.push({x:Math.random()*W,y:Math.random()*H,s:14+Math.random()*30,v:.15+Math.random()*.4,a:.04+Math.random()*.08,g:Math.random()<.5?'€':(Math.random()<.5?'%':'÷'),p:Math.random()*6.28})}
+function draw(t){cx.clearRect(0,0,W,H);
+  coins.forEach(function(c){if(!reduced){c.y-=c.v;if(c.y<-40){c.y=H+40;c.x=Math.random()*W}}
+    cx.font='700 '+c.s+'px "JetBrains Mono",monospace';cx.fillStyle='rgba(179,136,255,'+c.a+')';
+    cx.fillText(c.g,c.x+(reduced?0:Math.sin(t/1800+c.p)*10),c.y)})}
+function loop(t){if(!document.hidden)draw(t||0);requestAnimationFrame(loop)}
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();if(reduced)draw(0)},200)});
+size();if(reduced)draw(0);else requestAnimationFrame(loop);
+
+/* ---------- demo: lógica de gastos y balance ---------- */
+var U=[['ana','Ana'],['luis','Luis'],['marta','Marta']],alias={};U.forEach(function(u){alias[u[0]]=u[1]});
+var gastos,nextId,liquidados,me=$('#me');
+var euros=function(c){return (c/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'};
+function init(){gastos=[{id:1,concepto:'Cena',c:6000,u:'ana',nuevo:false}];nextId=2;liquidados=0;me.value='ana';aviso('Aquí aparecerán los avisos, igual que los de la aplicación.','');render()}
+function aviso(t,k){var a=$('#alert');a.textContent=t;a.className='alert'+(k?' '+k:'')}
+function render(){
+  var tb=$('#tg tbody');tb.innerHTML='';
+  if(!gastos.length){var r=document.createElement('tr');r.innerHTML='<td colspan="4" class="zero">No hay gastos pendientes.</td>';tb.appendChild(r)}
+  gastos.forEach(function(g){
+    var tr=document.createElement('tr');if(g.nuevo){tr.className='new';g.nuevo=false}
+    tr.innerHTML='<td>'+esc(g.concepto)+'</td><td>'+esc(alias[g.u])+'</td><td class="r">'+euros(g.c)+'</td><td class="r"></td>';
+    var b=document.createElement('button');b.type='button';b.textContent='Anular';
+    if(g.u!==me.value){b.disabled=true;b.title='Solo el pagador puede anular este gasto'}
+    b.addEventListener('click',function(){
+      if(g.u!==me.value){aviso('No se ha podido anular: solo el pagador puede hacerlo.','ko');return}
+      gastos=gastos.filter(function(x){return x.id!==g.id});aviso('Gasto anulado correctamente.','ok');render()});
+    tr.lastChild.appendChild(b);tb.appendChild(tr);
+  });
+  $('#hist').textContent=liquidados?('Liquidados y conservados en el historial: '+liquidados+' (siguen en la base de datos con liquidado = 1).'):'';
+  var total=gastos.reduce(function(s,g){return s+g.c},0),cuota=Math.round(total/U.length);
+  $('#sum').innerHTML='Total pendiente: <b>'+euros(total)+'</b> &middot; Cuota por persona ('+U.length+' usuarios): <b>'+euros(cuota)+'</b>';
+  var bt=$('#tbl tbody');bt.innerHTML='';var dev=0;
+  U.forEach(function(u){
+    var ad=gastos.filter(function(g){return g.u===u[0]}).reduce(function(s,g){return s+g.c},0),saldo=ad-cuota;dev+=saldo;
+    var txt=saldo>0?'<span class="pos">le deben '+euros(saldo)+'</span>':saldo<0?'<span class="neg">debe '+euros(-saldo)+'</span>':'<span class="zero">al día</span>';
+    var tr=document.createElement('tr');tr.innerHTML='<td>'+esc(u[1])+(u[0]===me.value?' <span class="zero">(tú)</span>':'')+'</td><td class="r">'+euros(ad)+'</td><td class="r">'+txt+'</td>';bt.appendChild(tr);
+  });
+  var l=$('#liq');l.innerHTML='';
+  if(total>0){var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Liquidar gastos';b.addEventListener('click',openModal);l.appendChild(b)}
+  else{l.innerHTML='<span class="zero">No hay gastos pendientes que liquidar.</span>'}
+  if(dev!==0&&total>0){var n=document.createElement('p');n.className='hist';n.textContent='Los saldos suman '+euros(dev)+' en lugar de 0: con tres o más usuarios el redondeo al céntimo puede desviarlos un céntimo.';l.appendChild(n)}
+}
+me.addEventListener('change',function(){aviso('Sesión cambiada a '+alias[me.value]+'.','');render()});
+function setErr(f,e,msg){var w=$(f);w.classList.toggle('bad',!!msg);$(e).textContent=msg||''}
+$('#fg').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var c=$('#concepto').value.trim(),i=$('#importe').value.trim(),ok=true;
+  if(!c||c.length>100){setErr('#fc','#ec','Escribe un concepto (máximo 100 caracteres).');ok=false}else setErr('#fc','#ec','');
+  if(!(/^\d{1,8}([.,]\d{1,2})?$/.test(i)&&/[1-9]/.test(i))){setErr('#fi','#ei','Introduce un importe válido y mayor que cero (por ejemplo 12,50).');ok=false}else setErr('#fi','#ei','');
+  if(!ok){aviso('El gasto no se ha registrado: revisa los campos.','ko');return}
+  var cents=Math.round(parseFloat(i.replace(',','.'))*100);
+  gastos.push({id:nextId++,concepto:c,c:cents,u:me.value,nuevo:true});
+  $('#concepto').value='';$('#importe').value='';aviso('Gasto registrado correctamente.','ok');render();
+});
+var modal=$('#modal'),opener=null;
+function openModal(){opener=document.activeElement;modal.hidden=false;$('#mno').focus()}
+function closeModal(){modal.hidden=true;if(opener&&opener.focus)opener.focus()}
+$('#mno').addEventListener('click',closeModal);
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeModal()});
+$('#msi').addEventListener('click',function(){liquidados+=gastos.length;gastos=[];closeModal();aviso('Liquidación realizada correctamente: los gastos dejan de computar.','ok');render()});
+$('#reset').addEventListener('click',init);
+init();
+
+/* ---------- arquitectura: flujos ---------- */
+var F={
+ 'Iniciar sesión':[['El formulario envía el email y la contraseña por POST.',[0]],['index.php recibe la petición y la enruta al controlador de usuario.',[1,2]],['El controlador valida los datos en el servidor.',[2]],['El modelo busca al usuario por email y comprueba la contraseña contra el hash guardado.',[3,4]],['Si es correcto, el email del usuario se guarda en la sesión.',[2]],['Redirige a la lista de gastos, que muestra la alerta de sesión iniciada.',[1,5,0]]],
+ 'Registrar un gasto':[['El formulario envía concepto e importe por POST. Antes, jQuery Validate ya ha avisado de errores en el navegador.',[0]],['El servidor valida siempre, aunque el navegador ya lo haya hecho: el cliente solo mejora la experiencia.',[2]],['Si hay errores, se vuelve al formulario conservando lo escrito.',[2,5]],['Si todo es correcto, el modelo inserta el gasto con el email de la sesión como pagador.',[3,4]],['Redirige con una petición GET (patrón PRG): recargar la página no repite el envío.',[1]],['La vista lista los gastos y alertas.php pinta el aviso de resultado.',[5,0]]],
+ 'Anular un gasto':[['El usuario pulsa Anular en uno de sus gastos.',[0]],['El controlador compara el pagador del gasto con el email de la sesión, no con nada que llegue del navegador.',[2]],['Solo si coinciden, el modelo anula el gasto.',[3,4]],['Redirige y la alerta confirma el resultado.',[1,5,0]]],
+ 'Liquidar gastos':[['En el balance, el botón Liquidar solo aparece si hay algo pendiente.',[5]],['Una ventana de confirmación evita liquidar sin querer.',[0]],['El POST llega al controlador, que comprueba que no viene vacío.',[2]],['El modelo marca los gastos activos como liquidados: dejan de computar, pero se conservan en la base de datos.',[3,4]],['Redirige al aviso de éxito o de error, que gestiona alertas.php.',[1,5,0]]]
+};
+var ly=$$('.ly'),ft=$('#ftabs'),fl=$('#flow'),fcur=null,fstep=0;
+Object.keys(F).forEach(function(k,i){var b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.textContent=k;b.addEventListener('click',function(){showFlow(k)});ft.appendChild(b)});
+function lit(layers){ly.forEach(function(n,i){n.classList.toggle('on',layers.indexOf(i)>-1)})}
+function showFlow(k){
+  fcur=k;$$('.tab',ft).forEach(function(b){b.setAttribute('aria-selected',b.textContent===k?'true':'false')});
+  fl.innerHTML='';F[k].forEach(function(s,i){var li=document.createElement('li');li.style.animationDelay=(reduced?0:i*70)+'ms';li.textContent=s[0];li.tabIndex=0;
+    var act=function(){$$('li',fl).forEach(function(x,j){x.classList.toggle('on',j===i)});lit(s[1])};
+    li.addEventListener('click',act);li.addEventListener('mouseenter',act);li.addEventListener('focus',act);
+    li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});fl.appendChild(li)});
+  var first=$('li',fl);if(first)first.dispatchEvent(new Event('click'));
+}
+showFlow('Registrar un gasto');
+
+/* ---------- tarjetas ---------- */
+var D=[['Importes en céntimos enteros','Los importes se manejan en céntimos enteros y solo se convierten a euros al mostrarlos, con una pequeña función de formato.'],['Saldo derivado, no guardado','Lo único que se guarda sobre las deudas es quién adelantó cada gasto. Cuota y saldo se calculan al consultar, para que nunca queden desincronizados.'],['El servidor manda','Se valida siempre en el servidor y se confía en la sesión, no en lo que envía el navegador. El cliente solo mejora la experiencia. Además, cada página protegida comprueba la sesión.'],['PRG y mensajes de resultado','Tras cada escritura se redirige con un GET y el resultado se avisa con alertas. Recargar no duplica nada.'],['Liquidar conserva el historial','Los gastos liquidados no se borran: dejan de computar pero siguen en la base de datos, marcados como liquidados.'],['Redondeo asumido y documentado','Con tres o más usuarios, los saldos pueden desviarse un céntimo de cero. Es una regla de redondeo elegida a propósito y queda escrita en la memoria.']];
+var B=[['Archivos guardados con 0 bytes','Algunos archivos quedaron guardados vacíos. Desde entonces compruebo su tamaño con ls -la antes de seguir.'],['Errores de sintaxis','Los detecté con php -l y comparando las etiquetas div abiertas y cerradas de cada vista.'],['Una vista que faltaba','La página de gastos se cortaba sin mostrar nada. El registro de Apache y un aviso temporal de errores (que no debe quedarse activo) revelaron que no encontraba un archivo.'],['Desajuste horario UTC y Madrid','Las fechas de registro salían desfasadas entre UTC y la hora de Madrid. Lo localicé y lo corregí.'],['Permisos de la deploy key','La clave de despliegue de GitHub no tenía los permisos necesarios para subir cambios desde el servidor. Lo resolví, y configuré Git a mano para aprender cómo funciona.'],['Constantes sin uso','Al repasar el código localicé constantes que ya nada usaba y las limpié.']];
+var S=[['Arquitectura web en capas','Controlador frontal, MVC y patrón PRG en PHP, con separación entre controladores, modelos y vistas.'],['Bases de datos relacionales','Diseño conceptual y lógico en MySQL: entidades, relación, claves y atributos derivados.'],['Seguridad básica en aplicaciones web','Contraseñas con hash, control de sesión en cada página y validación siempre en el servidor.'],['Validación en cliente y servidor','jQuery Validate con reglas propias, y las mismas reglas aplicadas en los controladores.'],['Depuración en servidor Linux','Registro de Apache, php -l, SSH y permisos, trabajando en remoto.'],['Git y GitHub','Control de versiones configurado a mano, con repositorio privado y clave de despliegue.']];
+function cards(host,data){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML='<p class="n mono">0'+(i+1)+'</p><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
+cards('#dec',D);cards('#bug',B);cards('#sk',S);
+$$('.rv').forEach(function(el,i){reveal(el,i)});
+})();
+</script>
+</body>
+</html>

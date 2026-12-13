@@ -101,6 +101,7 @@ h1.glitch:hover::before,h1.glitch:hover::after{opacity:.85;animation:gl .45s ste
   <div class="cta rv">
     <a class="btn pri" href="#perfil">Descubre mi perfil →</a>
     <a class="btn" href="#terminal"><span class="mono">&gt;_</span> Abre la terminal</a>
+    <a class="btn" href="#contacto">✉ Contacto</a>
   </div>
   <div class="scroll mono rv"><i></i><span>Desliza: la página reacciona a ti</span></div>
 </header>
@@ -179,6 +180,12 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
 .card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;transition:border-color .25s,transform .25s;animation:pop .5s both}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 .card.off{display:none}
+.grid.collapsed .card.extra{display:none}
+.morewrap{display:flex;justify-content:center;margin:26px 0 0}
+.morewrap.hid{display:none}
+.mail{color:var(--accent);text-decoration:none;border-bottom:1px dashed color-mix(in srgb,var(--accent) 60%,transparent)}
+.mail:hover{border-bottom-style:solid}
+.copied{color:#3ddc97!important;border-color:#3ddc97!important}
 .card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(320px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%)}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
 .card:hover::before{opacity:1}
@@ -219,13 +226,6 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
       <div class="more"><span class="st">Charlas y concienciación</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Divulgación</span><span>Concienciación</span><span>Charlas</span></div><button class="ask" data-cmd="incibe">&gt;_ preguntar en la terminal</button></div></div>
     </article>
-    <article class="card" id="c-htb" data-cat="seg">
-      <p class="k mono">Hack The Box</p>
-      <h3>Resolviendo retos</h3>
-      <p class="d">Resolviendo retos en Hack The Box: es donde practico lo que voy aprendiendo, tanto del lado ofensivo como del defensivo.</p>
-      <div class="more"><span class="st">Práctica continua</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
-      <div class="xp"><div><div class="tags"><span>Hacking</span><span>Ofensiva</span><span>Defensa</span></div><button class="ask" data-cmd="htb">&gt;_ preguntar en la terminal</button></div></div>
-    </article>
     <article class="card" id="c-t4c" data-cat="seg">
       <p class="k mono">Ciberdefensa · Hackathon</p>
       <h3>Talent4Cyber · hackathon del Mando Conjunto del Ciberespacio</h3>
@@ -261,42 +261,49 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
       <div class="more"><span class="st">Datos recuperados ✔</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>PhotoRec</span><span>Autopsy</span><span>Linux</span><span>Sistemas de archivos</span></div><button class="ask" data-cmd="disco">&gt;_ preguntar en la terminal</button> <a class="ask" href="recuperacion-datos/" style="display:inline-block;text-decoration:none">Ver el caso →</a></div></div>
     </article>
-    <article class="card" id="c-darkweb" data-cat="seg">
+    <article class="card extra" id="c-htb" data-cat="seg">
+      <p class="k mono">Hack The Box</p>
+      <h3>Resolviendo retos</h3>
+      <p class="d">Resolviendo retos en Hack The Box: es donde practico lo que voy aprendiendo, tanto del lado ofensivo como del defensivo.</p>
+      <div class="more"><span class="st">Práctica continua</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
+      <div class="xp"><div><div class="tags"><span>Hacking</span><span>Ofensiva</span><span>Defensa</span></div><button class="ask" data-cmd="htb">&gt;_ preguntar en la terminal</button></div></div>
+    </article>
+    <article class="card extra" id="c-darkweb" data-cat="seg">
       <p class="k mono">Divulgación · Redes de anonimato</p>
       <h3>La dark web, explicada sin leyendas urbanas</h3>
       <p class="d">Capas de internet, mitos, cómo funciona Tor por dentro, usos y breve historia. Trabajo colaborativo de la universidad.</p>
       <div class="more"><span class="st">Divulgación</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Tor</span><span>I2P</span><span>Privacidad</span><span>Redacción técnica</span></div><button class="ask" data-cmd="darkweb">&gt;_ preguntar en la terminal</button> <a class="ask" href="dark-web/" style="display:inline-block;text-decoration:none">Ver la explicación →</a></div></div>
     </article>
-    <article class="card" id="c-tails" data-cat="seg">
+    <article class="card extra" id="c-tails" data-cat="seg">
       <p class="k mono">Privacidad · OPSEC</p>
       <h3>Tails: privacidad y criterio</h3>
       <p class="d">Cómo funciona un sistema que no deja rastro, qué no puede hacer por ti y cómo decidir ante situaciones delicadas.</p>
       <div class="more"><span class="st">Uso responsable</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Tails</span><span>Tor</span><span>OPSEC</span><span>Criterio</span></div><button class="ask" data-cmd="tails">&gt;_ preguntar en la terminal</button> <a class="ask" href="tails-privacidad/" style="display:inline-block;text-decoration:none">Ver el caso →</a></div></div>
     </article>
-    <article class="card" id="c-splitweb" data-cat="dev">
+    <article class="card extra" id="c-splitweb" data-cat="dev">
       <p class="k mono">Tecnologías Web · PHP y MySQL</p>
       <h3>SplitWeb</h3>
       <p class="d">Aplicación web de gastos compartidos: registro y login, alta y anulación de gastos, balance y liquidación. Arquitectura MVC con patrón PRG y mensajes flash.</p>
       <div class="more"><span class="st">Proyecto de asignatura</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>PHP</span><span>MySQL</span><span>MVC</span><span>PRG</span><span>Sesiones</span></div><button class="ask" data-cmd="splitweb">&gt;_ preguntar en la terminal</button> <a class="ask" href="splitweb/" style="display:inline-block;text-decoration:none">Probar la demo →</a></div></div>
     </article>
-    <article class="card" id="c-checkin" data-cat="dev">
+    <article class="card extra" id="c-checkin" data-cat="dev">
       <p class="k mono">Diseño · Idea de proyecto</p>
       <h3>Check-in digital de viajeros</h3>
       <p class="d">Diseño completo de un sistema para registrar y comunicar viajeros dentro de plazo. Idea de proyecto: no llevada a producción.</p>
       <div class="more"><span class="st">Idea y diseño</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Java</span><span>Spring Boot</span><span>SOAP/XML</span><span>RGPD</span></div><button class="ask" data-cmd="checkin">&gt;_ preguntar en la terminal</button> <a class="ask" href="checkin-viajeros/" style="display:inline-block;text-decoration:none">Ver el diseño →</a></div></div>
     </article>
-    <article class="card" id="c-trafico" data-cat="dev">
+    <article class="card extra" id="c-trafico" data-cat="dev">
       <p class="k mono">Sistemas Distribuidos</p>
       <h3>Gestión del tráfico urbano</h3>
       <p class="d">Trabajo final de grupo sobre cómo coordinar un sistema distribuido para gestionar el tráfico de una ciudad. Mi parte en la presentación oral: componentes, escalabilidad y conclusiones.</p>
       <div class="more"><span class="st">Memoria + defensa</span><button class="tg" aria-expanded="false">Ver más <i>+</i></button></div>
       <div class="xp"><div><div class="tags"><span>Sistemas distribuidos</span><span>Trabajo en grupo</span><span>Defensa oral</span></div><button class="ask" data-cmd="trafico">&gt;_ preguntar en la terminal</button> <a class="ask" href="trafico/" style="display:inline-block;text-decoration:none">Probar la simulación →</a></div></div>
     </article>
-    <article class="card" id="c-perte" data-cat="gest">
+    <article class="card extra" id="c-perte" data-cat="gest">
       <p class="k mono">Gestión de proyectos</p>
       <h3>Plan de gestión PERTE «Los Arenales»</h3>
       <p class="d">Plan de gestión de un proyecto en grupo. Mi bloque en la defensa: estimación, grafo PERT y camino crítico, cronograma e hitos.</p>
@@ -304,6 +311,7 @@ h2.t{font-size:clamp(28px,4.6vw,46px);line-height:1.1;letter-spacing:-.025em;mar
       <div class="xp"><div><div class="tags"><span>PERT</span><span>Camino crítico</span><span>Cronograma</span><span>Hitos</span></div><button class="ask" data-cmd="perte">&gt;_ preguntar en la terminal</button> <a class="ask" href="gestion-proyectos/" style="display:inline-block;text-decoration:none">Ver el método →</a></div></div>
     </article>
   </div>
+  <div class="morewrap rv" id="morewrap"><button class="btn" id="morebtn" type="button" aria-expanded="false"><span class="mono">+</span> <span id="moretxt">Ver los otros 7 proyectos</span></button></div>
 </section>
 
 <style>
@@ -366,14 +374,15 @@ footer{max-width:1040px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 <section class="s" id="contacto">
   <div class="final rv">
     <h2>¿Buscas a alguien con ganas<br>de aprender ciberseguridad?</h2>
-    <p>Busco <b>prácticas en ciberseguridad</b>. Me gusta atacar, investigar y explicar, y no me asusta tocar varias áreas. Encuéntrame en LinkedIn como <b>Adrián Sánchez González</b>, Universidad de Valladolid.</p>
+    <p>Busco <b>prácticas en ciberseguridad</b>. Me gusta atacar, investigar y explicar, y no me asusta tocar varias áreas. Escríbeme a <a class="mail" href="mailto:adriansanchezgonzalez27@gmail.com">adriansanchezgonzalez27@gmail.com</a> o encuéntrame en LinkedIn como <b>Adrián Sánchez González</b>, Universidad de Valladolid.</p>
     <div class="cta">
-      <button class="btn pri" id="hire" type="button"><span class="mono">&gt;_</span> Pruébame: sudo contratar</button>
-      <a class="btn" href="#proyectos">Ver mis proyectos</a>
+      <a class="btn pri" href="mailto:adriansanchezgonzalez27@gmail.com?subject=Contacto%20desde%20tu%20portfolio">✉ Escríbeme</a>
+      <button class="btn" id="copymail" type="button" data-mail="adriansanchezgonzalez27@gmail.com"><span class="mono">⧉</span> <span id="copytxt">Copiar correo</span></button>
+      <button class="btn" id="hire" type="button"><span class="mono">&gt;_</span> Pruébame: sudo contratar</button>
     </div>
   </div>
 </section>
-<footer class="mono"><span>© 2026 Adrián Sánchez González</span><span>Ingeniería Informática · Universidad de Valladolid (Segovia)</span></footer>
+<footer class="mono"><span>© 2026 Adrián Sánchez González · <a class="mail" href="mailto:adriansanchezgonzalez27@gmail.com">adriansanchezgonzalez27@gmail.com</a></span><span>Ingeniería Informática · Universidad de Valladolid (Segovia)</span></footer>
 
 <script>
 (function(){
@@ -472,7 +481,17 @@ cards.forEach(function(c,i){
   var tg=$('.tg',c);
   tg.addEventListener('click',function(){var o=c.classList.toggle('open');tg.setAttribute('aria-expanded',o);tg.firstChild.textContent=o?'Ver menos ':'Ver más '});
 });
+var grid=$('#grid'),morebtn=$('#morebtn'),morewrap=$('#morewrap'),expanded=false,curF='all';
+var nExtra=$$('.card.extra').length;
+function applyCollapse(){
+  var col=!expanded&&curF==='all';
+  grid.classList.toggle('collapsed',col);
+  morewrap.classList.toggle('hid',curF!=='all');
+  morebtn.setAttribute('aria-expanded',expanded?'true':'false');
+  $('#moretxt').textContent=expanded?'Ver menos proyectos':'Ver los otros '+nExtra+' proyectos';
+}
 function filter(f){
+  curF=f;applyCollapse();
   $$('.f').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===f?'true':'false')});
   cards.forEach(function(c,i){
     var show=f==='all'||c.dataset.cat.split(' ').indexOf(f)>-1;
@@ -481,8 +500,10 @@ function filter(f){
   });
 }
 $$('.f').forEach(function(b){b.addEventListener('click',function(){filter(b.dataset.f)})});
+morebtn.addEventListener('click',function(){expanded=!expanded;applyCollapse();if(expanded){var f=$$('.card.extra')[0];if(f&&!reduced){f.scrollIntoView({behavior:'smooth',block:'center'})}}});
+applyCollapse();
 function goCard(id){
-  filter('all');
+  expanded=true;filter('all');
   var c=document.getElementById(id);if(!c)return;
   c.classList.add('open');var tg=$('.tg',c);tg.setAttribute('aria-expanded','true');tg.firstChild.textContent='Ver menos ';
   c.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
@@ -494,7 +515,7 @@ $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){goCard
 var out=$('#tout'),form=$('#tform'),inp=$('#tin'),queue=Promise.resolve(),hist=[],hi=0;
 function line(t,cls){var d=document.createElement('div');d.className='tl'+(cls?' '+cls:'');d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight}
 var C={
-  help:[['Comandos disponibles:','acc'],'  whoami     quién soy','  skills     lo que sé hacer','  projects   mis proyectos','  htb        Hack The Box','  incibe     cibercooperante','  goals      qué busco','  contact    cómo encontrarme','  clear      limpiar la pantalla',['  (y uno escondido para RR. HH.)','dim']],
+  help:[['Comandos disponibles:','acc'],'  whoami     quién soy','  skills     lo que sé hacer','  projects   mis proyectos','  htb        Hack The Box','  incibe     cibercooperante','  goals      qué busco','  contact    correo y LinkedIn','  clear      limpiar la pantalla',['  (y uno escondido para RR. HH.)','dim']],
   whoami:[['Adrián Sánchez González','acc'],'Estudiante de Ingeniería Informática · Universidad de Valladolid (Segovia)','Cibercooperante en INCIBE: charlas y concienciación','Me gusta atacar, investigar con OSINT y reconstruir con forense.'],
   skills:[['Áreas de trabajo','acc'],'• Hacking y mentalidad ofensiva','• OSINT','• Análisis forense (Windows)','• Ciberinteligencia y riesgos híbridos','• Respuesta a incidentes','• Charlas y concienciación','• Desarrollo web: PHP, MySQL, MVC','• Sistemas distribuidos','• Gestión de proyectos: EDT, PERT, camino crítico'],
   projects:[['Proyectos','acc'],'1. INCIBE · cibercooperante','2. Hack The Box · retos','3. Talent4Cyber · hackathon del Mando Conjunto del Ciberespacio','4. «Infinity Edge» · forense en Windows','5. Mr. Informant · fuga de información con Autopsy','6. Forense de Android · Autopsy','7. Disco formateado por una TV · recuperación de datos','8. La dark web explicada · divulgación','9. Tails · privacidad y criterio','10. SplitWeb · PHP y MySQL','11. Check-in digital de viajeros · idea y diseño','12. Gestión del tráfico urbano · Sistemas Distribuidos','13. Plan PERTE «Los Arenales» · gestión de proyectos',['Prueba: incibe, htb, hackathon, infinity, informant, android, disco, darkweb, tails, splitweb, checkin, trafico, perte','dim']],
@@ -512,8 +533,8 @@ var C={
   trafico:[['Gestión del tráfico urbano · Sistemas Distribuidos','acc'],'Trabajo final de grupo sobre coordinar un sistema distribuido','para gestionar el tráfico de una ciudad.','Mi parte en la exposición oral: componentes, escalabilidad y conclusiones.',['Simulación interactiva: tarjeta «Gestión del tráfico» → «Probar la simulación».','dim']],
   perte:[['Plan de gestión PERTE «Los Arenales»','acc'],'Plan de gestión de un proyecto en grupo.','Mi bloque en la defensa: estimación, grafo PERT y camino crítico,','cronograma e hitos.',['Método con calculadora PERT y simulador: tarjeta «Plan PERTE» → «Ver el método».','dim']],
   goals:[['Qué busco','acc'],'→ Prácticas en ciberseguridad','→ Seguir aprendiendo ataque y defensa','→ Equipos donde pueda tocar varias áreas'],
-  contact:[['Contacto','acc'],'LinkedIn: Adrián Sánchez González (Universidad de Valladolid)','Escríbeme por ahí y hablamos.'],
-  'sudo contratar':[['[sudo] contraseña para rrhh: ********','dim'],['Permiso concedido ✔','ok'],'Abriendo proceso de selección...','Candidato: Adrián Sánchez González','Ganas de aprender: ∞','Sentido del humor: detectado','Siguiente paso: encuéntrame en LinkedIn y hablamos 😉']
+  contact:[['Contacto','acc'],'Correo:   adriansanchezgonzalez27@gmail.com','LinkedIn: Adrián Sánchez González (Universidad de Valladolid)','Escríbeme por donde prefieras y hablamos.'],
+  'sudo contratar':[['[sudo] contraseña para rrhh: ********','dim'],['Permiso concedido ✔','ok'],'Abriendo proceso de selección...','Candidato: Adrián Sánchez González','Ganas de aprender: ∞','Sentido del humor: detectado','Siguiente paso: escríbeme a adriansanchezgonzalez27@gmail.com y hablamos 😉']
 };
 C.ls=C.projects;C.sudo=[['sudo: prueba con «sudo contratar»','dim']];C['sudo hire']=C['sudo contratar'];C['sudo contratarme']=C['sudo contratar'];
 function run(raw){
@@ -535,6 +556,12 @@ inp.addEventListener('keydown',function(e){
 function toTerm(cmd){run(cmd);$('#terminal').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})}
 $$('[data-cmd]').forEach(function(b){b.addEventListener('click',function(){toTerm(b.dataset.cmd)})});
 $('#hire').addEventListener('click',function(){toTerm('sudo contratar')});
+(function(){var b=$('#copymail'),t=$('#copytxt');if(!b)return;
+  function ok(){t.textContent='¡Copiado!';b.classList.add('copied');setTimeout(function(){t.textContent='Copiar correo';b.classList.remove('copied')},1800)}
+  b.addEventListener('click',function(){var m=b.dataset.mail;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(m).then(ok,function(){t.textContent=m})}
+    else{t.textContent=m}});
+})();
 queue=queue.then(async function(){
   var intro=[['Bienvenido/a. Soy Adrián.','acc'],['Escribe un comando o pulsa uno de los botones de abajo. Prueba con «help».','dim']];
   for(var i=0;i<intro.length;i++){line(intro[i][0],intro[i][1]);if(!reduced)await sleep(300)}

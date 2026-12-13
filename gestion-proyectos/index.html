@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planificación de proyectos TI: del EDT al camino crítico · Adrián Sánchez González</title>
+<meta name="description" content="Método de planificación de un proyecto TI: EDT, estimación por tres puntos, red PERT, camino crítico, hitos y riesgos. Con calculadora y simulador interactivos.">
+<meta name="theme-color" content="#05080d">
+<meta property="og:title" content="Planificación de proyectos TI: del EDT al camino crítico">
+<meta property="og:description" content="Calculadora PERT, simulador de camino crítico y riesgos con EMV. Método explicado con ejemplos interactivos.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Crect x='10' y='16' width='26' height='9' rx='4' fill='%23ffb454'/%3E%3Crect x='22' y='29' width='30' height='9' rx='4' fill='%23ff4d6d'/%3E%3Crect x='14' y='42' width='22' height='9' rx='4' fill='%23ffb454'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--bg:#05080d;--surface:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#ffb454;--crit:#ff4d6d;--blue:#4da3ff;--ok:#3ddc97;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 500px at 10% -10%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 60%),radial-gradient(700px 500px at 100% 55%,color-mix(in srgb,var(--crit) 7%,transparent),transparent 60%)}
+a{color:var(--accent)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+main,header,footer,nav,section{position:relative;z-index:1}
+::selection{background:var(--accent);color:#1a1000}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 14%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 12px var(--accent)}
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
+
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,8,13,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-bottom-color:var(--line)}
+.nav .back{color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav .back b{color:var(--accent)}
+.nav ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .2s,background .2s}
+.nav a.l:hover{color:var(--text);background:var(--surface)}
+
+.hero{max-width:1000px;margin:0 auto;padding:clamp(48px,9vh,100px) 24px 40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.pills span{font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+h1{font-size:clamp(34px,6.2vw,66px);line-height:1.05;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),var(--crit) 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{max-width:690px;font-size:clamp(16px,2vw,19px);color:var(--muted);margin:0 0 26px}
+.lead b{color:var(--text);font-weight:600}
+.notice{display:flex;gap:14px;align-items:flex-start;max-width:700px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--surface);padding:14px 18px;font-size:14.5px;color:var(--muted)}
+.notice b{color:var(--text)}
+.notice i{font-style:normal;color:var(--accent);font-size:18px;line-height:1.4}
+
+section.s{max-width:1000px;margin:0 auto;padding:56px 24px}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;font-weight:600}
+.eyebrow::before{content:"// ";opacity:.6}
+h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+.sub{color:var(--muted);max-width:640px;margin:0 0 30px;font-size:17px}
+
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.step{font:600 14px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 15px;cursor:pointer;transition:all .25s}
+.step span{font:500 12px 'JetBrains Mono',monospace;margin-right:7px;opacity:.6}
+.step:hover{color:var(--text);transform:translateY(-2px)}
+.step[aria-selected=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 10px 36px -14px var(--accent)}
+.detail{border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(20px,4vw,34px);display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
+.detail h3{grid-column:1/-1;margin:0;font-size:clamp(20px,3vw,26px);letter-spacing:-.02em}
+.detail h3 span{color:var(--accent);font:500 14px 'JetBrains Mono',monospace;margin-right:10px}
+.detail h4{margin:0 0 6px;font:600 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.detail p{margin:0;color:var(--muted);font-size:15.5px}
+.detail code,.fx{font-family:'JetBrains Mono',monospace;color:var(--text);background:rgba(255,255,255,.06);border-radius:6px;padding:1px 7px;font-size:.92em}
+.detail>div{animation:fadeup .45s both}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:800px){.detail{grid-template-columns:1fr}}
+.pager{display:flex;justify-content:space-between;margin-top:14px}
+.pager button,.mini{font:500 14px 'JetBrains Mono',monospace;color:var(--accent);background:none;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:10px;padding:9px 16px;cursor:pointer;transition:background .2s}
+.pager button:hover:not(:disabled),.mini:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.pager button:disabled{opacity:.3;cursor:default}
+
+.lab{border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(18px,4vw,32px)}
+.lab h3{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+.lab>p{margin:0 0 20px;color:var(--muted);font-size:15.5px}
+.tag{display:inline-block;font:600 11.5px 'JetBrains Mono',monospace;color:#1a1000;background:var(--accent);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+
+/* calculadora PERT */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+@media (max-width:760px){.calc{grid-template-columns:1fr}}
+.sl{display:grid;grid-template-columns:130px 1fr 52px;gap:12px;align-items:center;margin:0 0 12px;font-size:14.5px;color:var(--muted)}
+.sl output{font:600 14px 'JetBrains Mono',monospace;color:var(--text);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:var(--line);outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid #05080d;box-shadow:0 0 0 1px var(--accent);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid #05080d;cursor:pointer}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px}
+.kpi small{display:block;font:500 11.5px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;font-size:30px;letter-spacing:-.02em;color:var(--accent);line-height:1.2}
+.kpi em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.axis{position:relative;height:56px;margin:22px 4px 4px}
+.axis::before{content:"";position:absolute;left:0;right:0;top:26px;height:2px;background:var(--line)}
+.axis i{position:absolute;top:0;transform:translateX(-50%);font:500 11px 'JetBrains Mono',monospace;color:var(--muted);text-align:center;transition:left .25s}
+.axis i::after{content:"";display:block;width:2px;height:16px;margin:2px auto 0;background:var(--muted)}
+.axis i.e{color:var(--accent)}
+.axis i.e::after{background:var(--accent);height:26px;width:3px}
+.axis .band{position:absolute;top:22px;height:10px;border-radius:6px;background:color-mix(in srgb,var(--accent) 30%,transparent);transition:left .25s,width .25s}
+.formula{margin:14px 0 0;font:500 13.5px 'JetBrains Mono',monospace;color:var(--muted)}
+
+/* simulador CPM */
+.sim{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:28px 112px 1fr;gap:10px;align-items:center}
+.row .id{font:700 14px 'JetBrains Mono',monospace;text-align:center;border-radius:8px;padding:4px 0;background:rgba(255,255,255,.06);color:var(--text)}
+.row.c .id{background:var(--crit);color:#1a0006}
+.step2{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03)}
+.step2 button{width:32px;height:32px;border:0;background:none;color:var(--accent);font:700 18px 'JetBrains Mono',monospace;cursor:pointer;transition:background .2s}
+.step2 button:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.step2 span{font:600 13px 'JetBrains Mono',monospace}
+.track{position:relative;height:30px;border-radius:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4.1666%)}
+.bar{position:absolute;top:3px;height:24px;border-radius:7px;background:var(--blue);display:flex;align-items:center;padding-left:8px;font:600 11.5px 'JetBrains Mono',monospace;color:#001326;transition:left .35s,width .35s,background .3s;overflow:hidden;white-space:nowrap}
+.row.c .bar{background:var(--crit);color:#1a0006}
+.slk{position:absolute;top:11px;height:8px;border-radius:5px;border:1px dashed color-mix(in srgb,var(--blue) 70%,transparent);border-left:0;transition:left .35s,width .35s}
+.preds{font:500 11.5px 'JetBrains Mono',monospace;color:var(--muted)}
+.out{margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.msg{flex:1;min-width:240px;font-size:15px;color:var(--text)}
+.msg b{color:var(--crit)}
+.flash{animation:flashmsg 1.3s}
+@keyframes flashmsg{0%,100%{background:transparent}25%{background:color-mix(in srgb,var(--crit) 22%,transparent)}}
+@media (max-width:600px){.row{grid-template-columns:26px 98px 1fr;gap:6px}.bar{font-size:0;padding:0}}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 0;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* riesgos */
+.rk{width:100%;border-collapse:collapse;font-size:14.5px}
+.rk th{font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.rk td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rk td.r{text-align:right;font:600 14px 'JetBrains Mono',monospace}
+.rk input[type=number]{width:104px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 8px;font:500 14px 'JetBrains Mono',monospace}
+.rk .pc{display:flex;gap:10px;align-items:center;min-width:150px}
+.rk .pc output{font:600 13px 'JetBrains Mono',monospace;width:38px}
+.tot{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.tot .kpi{flex:1;min-width:180px}
+@media (max-width:760px){.rk thead{display:none}.rk tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.rk td{border:0;padding:2px 0}.rk td:first-child{grid-column:1/-1;font-weight:600}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .25s,transform .25s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card .n{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);margin:0 0 8px}
+.card h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.final{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,transparent),var(--surface));padding:clamp(24px,5vw,44px);color:var(--muted)}
+.final h3{color:var(--text);margin:0 0 10px;font-size:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#1a1000;text-decoration:none;font:600 15px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 34px -8px var(--accent)}
+footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="back mono" href="../">← <b>adrian</b>.sec</a>
+  <ul>
+    <li><a class="l" href="#metodo">Método</a></li>
+    <li><a class="l" href="#pert">Calculadora PERT</a></li>
+    <li><a class="l" href="#cpm">Camino crítico</a></li>
+    <li><a class="l" href="#riesgos">Riesgos</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="pills mono rv"><span>Gestión de proyectos TI</span><span>EDT</span><span>PERT / CPM</span><span>Riesgos · EMV</span></div>
+  <h1 class="rv">Del <em>EDT</em> al camino crítico: cómo se planifica un proyecto</h1>
+  <p class="lead rv">Trabajo final de grupo de Gestión de Proyectos TI (UVa): el plan de gestión de un proyecto de monitorización con IA para un consorcio, a 12 meses. En la defensa me tocó el bloque de <b>estimación, red PERT, cronograma e hitos</b>. Aquí explico el método y puedes probarlo tú.</p>
+  <div class="notice rv"><i>ⓘ</i><div><b>Ejemplos ilustrativos.</b> Todos los números de esta página son inventados para explicar el método. No son las cifras de mi proyecto.</div></div>
+</header>
+
+<section class="s" id="metodo">
+  <p class="eyebrow mono rv">El método en 6 pasos</p>
+  <h2 class="t rv">Cada decisión sale<br>de la anterior.</h2>
+  <p class="sub rv">Un plan de gestión es una cadena: los objetivos definen el trabajo, el trabajo define las horas, las horas el coste, y los riesgos justifican la reserva. Recorre los pasos.</p>
+  <div class="steps rv" id="steps" role="tablist" aria-label="Pasos del método"></div>
+  <div class="detail rv" id="detail" aria-live="polite"></div>
+  <div class="pager rv"><button id="prev" type="button">← paso anterior</button><button id="next" type="button">siguiente paso →</button></div>
+</section>
+
+<section class="s" id="pert">
+  <p class="eyebrow mono rv">Prueba 1 · Estimación por tres puntos</p>
+  <h2 class="t rv">¿Cuánto cuesta un paquete de trabajo?<br>Con tres números.</h2>
+  <div class="lab rv">
+    <h3><span class="tag">PERT</span>Calculadora de esfuerzo</h3>
+    <p>Para cada paquete se estima un valor optimista (O), uno más probable (M) y uno pesimista (P). Mueve los controles y mira cómo cambia la estimación.</p>
+    <div class="calc">
+      <div>
+        <div class="sl"><label for="o">Optimista (O)</label><input id="o" type="range" min="10" max="200" value="40"><output id="ov"></output></div>
+        <div class="sl"><label for="m">Más probable (M)</label><input id="m" type="range" min="10" max="200" value="60"><output id="mv"></output></div>
+        <div class="sl"><label for="p">Pesimista (P)</label><input id="p" type="range" min="10" max="200" value="110"><output id="pv"></output></div>
+        <p class="formula">E = (O + 4·M + P) / 6<br>σ = (P − O) / 6</p>
+      </div>
+      <div>
+        <div class="res">
+          <div class="kpi"><small>Esfuerzo esperado E</small><b id="e">–</b><em>horas</em></div>
+          <div class="kpi"><small>Desviación σ</small><b id="sg">–</b><em>horas de incertidumbre</em></div>
+        </div>
+        <div class="axis" id="axis"><div class="band" id="band"></div><i id="ao">O</i><i id="am">M</i><i id="ae" class="e">E</i><i id="ap">P</i></div>
+        <p class="formula" id="pertmsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="cpm">
+  <p class="eyebrow mono rv">Prueba 2 · Cronograma</p>
+  <h2 class="t rv">Dónde está el camino crítico.<br>Y cómo cambia.</h2>
+  <p class="sub rv">Una red de 8 actividades (en semanas). Las rojas forman el camino crítico: cualquier retraso en ellas retrasa todo el proyecto. Las azules tienen holgura, la parte discontinua.</p>
+  <div class="lab rv">
+    <h3><span class="tag">CPM</span>Simulador de camino crítico</h3>
+    <p>Cambia la duración de una actividad con − y +. <b style="color:var(--text)">Reto:</b> alarga la actividad D hasta que el camino crítico cambie.</p>
+    <div class="sim" id="sim"></div>
+    <div class="legend"><span><i style="background:var(--crit)"></i>Camino crítico (holgura 0)</span><span><i style="background:var(--blue)"></i>Con holgura</span><span><i style="border:1px dashed var(--blue)"></i>Holgura total</span></div>
+    <div class="out"><div class="msg" id="msg"></div><button class="mini" id="reset" type="button">↺ restablecer</button></div>
+  </div>
+</section>
+
+<section class="s" id="riesgos">
+  <p class="eyebrow mono rv">Prueba 3 · Riesgos</p>
+  <h2 class="t rv">¿Cuánta reserva hace falta?<br>Lo dice el valor esperado.</h2>
+  <div class="lab rv">
+    <h3><span class="tag">EMV</span>De los riesgos a la contingencia</h3>
+    <p>El valor monetario esperado de un riesgo es su probabilidad por su impacto en euros. La suma de todos justifica el porcentaje de contingencia sobre el presupuesto. Ajusta los valores.</p>
+    <table class="rk" id="rk"><thead><tr><th>Riesgo (ejemplo)</th><th>Probabilidad</th><th>Impacto (€)</th><th style="text-align:right">EMV</th></tr></thead><tbody></tbody></table>
+    <div class="tot">
+      <div class="kpi"><small>EMV total</small><b id="et">–</b><em>euros</em></div>
+      <div class="kpi"><small>Presupuesto base (ejemplo)</small><b style="color:var(--text)">100.000 €</b><em>valor ilustrativo</em></div>
+      <div class="kpi"><small>Contingencia sugerida</small><b id="ct">–</b><em>del presupuesto base</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="aprendi">
+  <p class="eyebrow mono rv">Lo que me llevo</p>
+  <h2 class="t rv">Planificar es defender<br>un razonamiento.</h2>
+  <div class="grid" id="lessons"></div>
+</section>
+
+<section class="s" id="skills">
+  <p class="eyebrow mono rv">Habilidades demostradas</p>
+  <h2 class="t rv">En diez segundos.</h2>
+  <div class="grid" id="sk"></div>
+</section>
+
+<section class="s">
+  <div class="final rv">
+    <h3>¿Quieres ver el resto de mi trabajo?</h3>
+    <p style="margin:0 0 20px">Además de planificar, practico ofensiva, OSINT y análisis forense, y doy charlas como cibercooperante de INCIBE. Busco prácticas en ciberseguridad.</p>
+    <a class="btn" href="../">Volver al portfolio →</a>
+  </div>
+</section>
+<footer class="mono"><span>© 2026 Adrián Sánchez González</span><span>Ejemplos ilustrativos · no son cifras del proyecto real</span></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+var fmt=function(n,d){return n.toLocaleString('es-ES',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})};
+
+/* progreso, nav, aparición, foco */
+var bar=$('#bar'),nav=$('#nav'),glow=$('#glow');
+function onScroll(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')';nav.classList.toggle('sc',h.scrollTop>10)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){glow.style.opacity=1;glow.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'}},{passive:true});
+document.addEventListener('mouseleave',function(){glow.style.opacity=0});
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08}):null;
+function reveal(el,i){if(io){el.style.transitionDelay=((i||0)%4)*60+'ms';io.observe(el)}else el.classList.add('in')}
+
+/* fondo: barras tipo Gantt que se deslizan */
+var cv=$('#bg'),cx=cv.getContext('2d'),W,H,bars=[];
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  bars=[];var rows=Math.max(6,Math.round(H/54));
+  for(var r=0;r<rows;r++){var n=1+Math.floor(Math.random()*2);for(var k=0;k<n;k++)bars.push({y:30+r*(H-60)/(rows-1),x:Math.random()*W,w:60+Math.random()*190,v:.12+Math.random()*.28,crit:Math.random()<.18,a:.05+Math.random()*.08})}}
+function draw(){cx.clearRect(0,0,W,H);
+  bars.forEach(function(b){if(!reduced){b.x+=b.v;if(b.x>W+20){b.x=-b.w-20}}
+    cx.fillStyle=b.crit?'rgba(255,77,109,'+(b.a+.04)+')':'rgba(255,180,84,'+b.a+')';
+    var x=b.x,y=b.y,w=b.w,h=14,r=6;cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.fill()})}
+function loop(){if(!document.hidden)draw();requestAnimationFrame(loop)}
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();if(reduced)draw()},200)});
+size();if(reduced)draw();else loop();
+
+/* método en pasos */
+var M=[
+ {t:'Alcance y objetivos medibles',q:'Qué se va a conseguir y qué queda fuera.',r:'Cada objetivo se traduce en un indicador (KPI) con una meta concreta y justificada, y se dejan por escrito los supuestos y las exclusiones. Todo lo demás se mide contra esto.',e:'Metas vagas: sin un valor meta, no se puede decir si el proyecto ha cumplido.'},
+ {t:'EDT: dividir el trabajo',q:'Qué trabajo hay que hacer, partido en paquetes.',r:'La Estructura de Desglose del Trabajo reparte el proyecto en ramas y en paquetes que son <b>entregables</b>, no tareas. Se comprueba la regla del 100 %: los paquetes cubren todo el trabajo, ni más ni menos.',e:'Escribir tareas («hacer X») en lugar de resultados («X entregado y validado»).'},
+ {t:'Estimar el esfuerzo',q:'Cuántas horas necesita cada paquete.',r:'Estimación por tres puntos: <code>E = (O + 4M + P) / 6</code> y <code>σ = (P − O) / 6</code>. Después se reparten las horas entre las personas respetando un máximo anual y semanal.',e:'Confundir horas con semanas: las semanas dependen de cuántas personas trabajan en paralelo y de su carga máxima.'},
+ {t:'Cronograma y camino crítico',q:'Cuándo termina cada actividad y qué no puede retrasarse.',r:'Se agrupan paquetes en actividades con duraciones y precedencias, y se dibuja la red PERT (con actividades ficticias si hace falta). Un recorrido hacia delante da los tiempos más tempranos (TE), y otro hacia atrás desde el final, los más tardíos (TL). La holgura es TL − TE, y el camino crítico es el de holgura cero.',e:'Calcular TL desde el principio: se calcula hacia atrás, desde el final del proyecto.'},
+ {t:'Hitos y carga de trabajo',q:'Qué fechas clave hay y si alguien se sobrecarga.',r:'Los hitos son eventos de duración cero que marcan entregas importantes. Se comprueba semana a semana que nadie supera su límite de horas, y se identifican los picos de carga.',e:'Un cronograma correcto en fechas pero imposible en personas: hay que mirar las dos cosas.'},
+ {t:'Riesgos y contingencia',q:'Qué puede fallar y cuánto dinero hay que reservar.',r:'Se evalúan los riesgos con una matriz de probabilidad por impacto y se calcula el valor esperado de cada uno (<code>EMV = P × impacto</code>). La suma justifica el porcentaje de contingencia del presupuesto.',e:'Poner una contingencia «porque sí»: debe salir de los riesgos del propio proyecto.'}
+];
+var cur=0,stepsEl=$('#steps'),det=$('#detail'),prev=$('#prev'),next=$('#next');
+M.forEach(function(p,i){var b=document.createElement('button');b.className='step';b.setAttribute('role','tab');b.innerHTML='<span>0'+(i+1)+'</span>'+esc(p.t);b.addEventListener('click',function(){go(i)});stepsEl.appendChild(b)});
+function go(i){cur=Math.max(0,Math.min(M.length-1,i));var p=M[cur];
+  $$('.step').forEach(function(b,k){b.setAttribute('aria-selected',k===cur?'true':'false')});
+  det.innerHTML='<h3><span>Paso 0'+(cur+1)+'</span>'+esc(p.t)+'</h3><div><h4>Qué responde</h4><p>'+esc(p.q)+'</p></div><div><h4>Cómo se hace</h4><p>'+p.r+'</p></div><div><h4>Error típico</h4><p>'+esc(p.e)+'</p></div>';
+  prev.disabled=cur===0;next.disabled=cur===M.length-1}
+prev.addEventListener('click',function(){go(cur-1)});next.addEventListener('click',function(){go(cur+1)});go(0);
+
+/* calculadora PERT */
+var so=$('#o'),sm=$('#m'),sp=$('#p');
+function pert(src){
+  var o=+so.value,m=+sm.value,p=+sp.value;
+  if(src==='o'&&o>m){sm.value=o;m=o}
+  if(src==='o'&&o>p){sp.value=o;p=o}
+  if(src==='m'){if(m<o){so.value=m;o=m}if(m>p){sp.value=m;p=m}}
+  if(src==='p'&&p<m){sm.value=p;m=p}
+  if(src==='p'&&p<o){so.value=p;o=p}
+  var e=(o+4*m+p)/6,s=(p-o)/6;
+  $('#ov').textContent=o;$('#mv').textContent=m;$('#pv').textContent=p;
+  $('#e').textContent=fmt(e,1);$('#sg').textContent=fmt(s,1);
+  var pc=function(v){return (v-10)/190*100+'%'};
+  var set=function(id,v,t){var el=$(id);el.style.left=pc(v);el.textContent=t};
+  set('#ao',o,'O');set('#am',m,'M');set('#ae',e,'E');set('#ap',p,'P');
+  var b=$('#band');b.style.left=pc(Math.max(10,e-s));b.style.width=((Math.min(200,e+s)-Math.max(10,e-s))/190*100)+'%';
+  $('#pertmsg').textContent='≈ 68 % de probabilidad de que el esfuerzo real caiga entre '+fmt(Math.max(0,e-s),0)+' y '+fmt(e+s,0)+' h';
+}
+so.addEventListener('input',function(){pert('o')});sm.addEventListener('input',function(){pert('m')});sp.addEventListener('input',function(){pert('p')});pert();
+
+/* simulador de camino crítico */
+var A0=[['A',3,[]],['B',4,['A']],['C',6,['A']],['D',5,['B']],['E',4,['C']],['F',3,['D','E']],['G',2,['C']],['H',4,['F','G']]];
+var dur=A0.map(function(a){return a[1]}),prevCrit='';
+var sim=$('#sim'),rows=[];
+A0.forEach(function(a,i){
+  var r=document.createElement('div');r.className='row';
+  r.innerHTML='<div class="id">'+a[0]+'</div><div class="step2"><button type="button" aria-label="Reducir duración de '+a[0]+'">−</button><span></span><button type="button" aria-label="Aumentar duración de '+a[0]+'">+</button></div><div class="track"><div class="slk"></div><div class="bar"></div></div>';
+  var bt=$$('button',r);
+  bt[0].addEventListener('click',function(){dur[i]=Math.max(1,dur[i]-1);calc()});
+  bt[1].addEventListener('click',function(){dur[i]=Math.min(12,dur[i]+1);calc()});
+  sim.appendChild(r);rows.push(r);
+});
+function calc(first){
+  var n=A0.length,ES=[],EF=[],LS=[],LF=[],succ=A0.map(function(){return[]});
+  A0.forEach(function(a,i){a[2].forEach(function(p){succ[A0.findIndex(function(x){return x[0]===p})].push(i)})});
+  A0.forEach(function(a,i){var s=0;a[2].forEach(function(p){s=Math.max(s,EF[A0.findIndex(function(x){return x[0]===p})])});ES[i]=s;EF[i]=s+dur[i]});
+  var end=Math.max.apply(null,EF);
+  for(var i=n-1;i>=0;i--){var lf=end;succ[i].forEach(function(j){lf=Math.min(lf,LS[j])});LF[i]=lf;LS[i]=lf-dur[i]}
+  var scale=Math.max(24,end+2),crit=[];
+  rows.forEach(function(r,i){
+    var h=LS[i]-ES[i],c=h===0;if(c)crit.push(A0[i][0]);
+    r.classList.toggle('c',c);
+    $('.step2 span',r).textContent=dur[i]+' sem';
+    var b=$('.bar',r),s=$('.slk',r);
+    b.style.left=ES[i]/scale*100+'%';b.style.width=dur[i]/scale*100+'%';b.textContent=c?'crítica':'H='+h;
+    s.style.left=EF[i]/scale*100+'%';s.style.width=(LF[i]-EF[i])/scale*100+'%';s.style.display=h>0?'block':'none';
+    b.title=A0[i][0]+' · ES '+ES[i]+' · EF '+EF[i]+' · LS '+LS[i]+' · LF '+LF[i]+' · holgura '+h;
+  });
+  var key=crit.join('→'),msg=$('#msg');
+  msg.innerHTML='Duración del proyecto: <b>'+end+' semanas</b><br>Camino crítico: <b>'+crit.join(' → ')+'</b>';
+  if(!first&&prevCrit&&key!==prevCrit){msg.classList.remove('flash');void msg.offsetWidth;msg.classList.add('flash')}
+  prevCrit=key;
+}
+$('#reset').addEventListener('click',function(){dur=A0.map(function(a){return a[1]});calc(true)});
+calc(true);
+
+/* riesgos y EMV */
+var RK=[['Retraso en el suministro de componentes',30,12000],['Retraso en los permisos de acceso',20,8000],['Datos históricos insuficientes',15,15000],['Salida de una persona clave',10,9000]];
+var tb=$('#rk tbody');
+RK.forEach(function(r,i){
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+esc(r[0])+'</td><td><div class="pc"><input type="range" min="0" max="100" step="5" value="'+r[1]+'" aria-label="Probabilidad: '+esc(r[0])+'"><output></output></div></td><td><input type="number" min="0" step="500" value="'+r[2]+'" aria-label="Impacto en euros: '+esc(r[0])+'"></td><td class="r"></td>';
+  tb.appendChild(tr);
+});
+function emv(){
+  var tot=0;
+  $$('#rk tbody tr').forEach(function(tr){
+    var p=+$('input[type=range]',tr).value,im=+$('input[type=number]',tr).value||0;
+    $('output',tr).textContent=p+'%';var e=p/100*im;tot+=e;$('td.r',tr).textContent=fmt(e,0)+' €';
+  });
+  $('#et').textContent=fmt(tot,0)+' €';$('#ct').textContent=fmt(tot/100000*100,1)+' %';
+}
+$$('#rk input').forEach(function(i){i.addEventListener('input',emv)});emv();
+
+/* tarjetas */
+var L=[['Defender el razonamiento','En la defensa importa menos el resultado que poder explicar por qué se tomó cada decisión: de dónde sale cada cifra.'],['Todo está encadenado','Los objetivos fijan los paquetes, los paquetes las horas, las horas el coste de personal, la duración los costes por tiempo y los riesgos la contingencia.'],['Planificar sobre el papel','No se construye nada: se estima y se justifica cómo se haría. Por eso las hipótesis y los supuestos deben quedar escritos.'],['Entender el trabajo del grupo','Cualquiera puede ser preguntado sobre cualquier parte, así que hay que entender el trabajo entero y no solo el bloque propio.']];
+var S=[['Estimación por tres puntos','Cálculo de esfuerzo esperado y desviación a partir de valores optimista, probable y pesimista.'],['Redes PERT/CPM','Tiempos tempranos y tardíos, holguras y camino crítico, con actividades ficticias.'],['EDT y paquetes de trabajo','Desglose en entregables y comprobación de la regla del 100 %.'],['Gestión de riesgos cuantitativa','Matriz de probabilidad e impacto, y valor monetario esperado para justificar la contingencia.'],['Presupuesto y cargas de trabajo','Costes por partidas y control de horas por persona y por semana.'],['Defensa oral técnica','Exposición en equipo y respuesta individual a preguntas sobre cualquier parte del trabajo.']];
+function cards(host,data,n){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML='<p class="n mono">0'+(i+1)+'</p><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
+cards('#lessons',L);cards('#sk',S);
+$$('.rv').forEach(function(el,i){reveal(el,i)});
+})();
+</script>
+</body>
+</html>

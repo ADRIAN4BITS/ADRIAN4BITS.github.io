@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forense de red: metodología de análisis · Adrián Sánchez González</title>
+<meta name="description" content="Metodología de análisis forense de red sobre un servidor web comprometido: de la captura de tráfico a la escalada de privilegios. Proceso, habilidades y perfilado de actores. Sin flags ni solución.">
+<meta name="theme-color" content="#05080d">
+<meta property="og:title" content="Forense de red: metodología de análisis">
+<meta property="og:description" content="Cómo se reconstruye un ataque a partir de un .pcap: proceso en 7 fases, cadena de ataque y perfilado de actores.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Ccircle cx='30' cy='30' r='14' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Cpath d='M41 41l12 12' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--bg:#05080d;--surface:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#38bdf8;--atk:#ff4d6d;--ok:#3ddc97;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),radial-gradient(700px 500px at 0% 60%,color-mix(in srgb,var(--atk) 7%,transparent),transparent 60%)}
+a{color:var(--accent)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+main,header,footer,nav,section{position:relative;z-index:1}
+::selection{background:var(--accent);color:#04121b}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#flow{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 15%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 12px var(--accent)}
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
+
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,8,13,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-bottom-color:var(--line)}
+.nav .back{color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav .back b{color:var(--accent)}
+.nav ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .2s,background .2s}
+.nav a.l:hover{color:var(--text);background:var(--surface)}
+
+.hero{max-width:1000px;margin:0 auto;padding:clamp(48px,9vh,100px) 24px 40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.pills span{font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+h1{font-size:clamp(34px,6.2vw,66px);line-height:1.05;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),#b388ff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{max-width:680px;font-size:clamp(16px,2vw,19px);color:var(--muted);margin:0 0 26px}
+.lead b{color:var(--text);font-weight:600}
+.notice{display:flex;gap:14px;align-items:flex-start;max-width:700px;border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:12px;background:var(--surface);padding:14px 18px;font-size:14.5px;color:var(--muted)}
+.notice b{color:var(--text)}
+.notice i{font-style:normal;color:var(--ok);font-size:18px;line-height:1.4}
+
+section.s{max-width:1000px;margin:0 auto;padding:56px 24px}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;font-weight:600}
+.eyebrow::before{content:"// ";opacity:.6}
+h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+.sub{color:var(--muted);max-width:640px;margin:0 0 30px;font-size:17px}
+
+/* cadena de ataque */
+.chain{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:0 0 26px;position:relative}
+.node{position:relative;font:600 13px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 10px 14px;margin:0 9px;text-align:center;cursor:pointer;transition:all .3s;line-height:1.3}
+.node small{display:block;font:500 11px 'JetBrains Mono',monospace;opacity:.6;margin-bottom:6px}
+.node:not(:last-child)::after{content:"";position:absolute;right:-19px;top:50%;width:19px;height:2px;background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 8px);background-size:16px 2px;animation:dash 1s linear infinite;opacity:.6}
+@keyframes dash{to{background-position:16px 0}}
+.node:hover{color:var(--text);transform:translateY(-3px)}
+.node.on{color:#fff;border-color:var(--atk);background:color-mix(in srgb,var(--atk) 16%,transparent);box-shadow:0 0 0 1px var(--atk),0 14px 40px -12px var(--atk)}
+.node.on small{color:var(--atk);opacity:1}
+@media (max-width:800px){.chain{grid-template-columns:1fr;gap:18px}.node{margin:0}.node:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;width:2px;height:18px;background:repeating-linear-gradient(180deg,var(--muted) 0 4px,transparent 4px 8px)}}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.step{font:600 14px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 15px;cursor:pointer;transition:all .25s}
+.step span{font:500 12px 'JetBrains Mono',monospace;margin-right:7px;opacity:.6}
+.step:hover{color:var(--text);transform:translateY(-2px)}
+.step[aria-selected=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 10px 36px -14px var(--accent)}
+.detail{border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(20px,4vw,34px);display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
+.detail h3{grid-column:1/-1;margin:0;font-size:clamp(20px,3vw,26px);letter-spacing:-.02em}
+.detail h3 span{color:var(--accent);font:500 14px 'JetBrains Mono',monospace;margin-right:10px}
+.detail h4{margin:0 0 6px;font:600 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.detail p{margin:0;color:var(--muted);font-size:15.5px}
+.detail .sig p{color:var(--text)}
+.detail>div{animation:fadeup .45s both}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:800px){.detail{grid-template-columns:1fr}}
+.pager{display:flex;justify-content:space-between;margin-top:14px}
+.pager button{font:500 14px 'JetBrains Mono',monospace;color:var(--accent);background:none;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:10px;padding:9px 16px;cursor:pointer;transition:background .2s}
+.pager button:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.pager button:disabled{opacity:.3;cursor:default}
+
+/* herramientas */
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tool{font:500 14px 'JetBrains Mono',monospace;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer;transition:all .2s}
+.tool:hover,.tool[aria-pressed=true]{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.tooltxt{min-height:3.2em;color:var(--muted);border-left:2px solid var(--accent);padding:2px 0 2px 16px;max-width:640px}
+
+/* habilidades */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .25s,transform .25s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card .n{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);margin:0 0 8px}
+.card h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* perfilado */
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 22px}
+.seg button{font:600 14px Inter,sans-serif;color:var(--muted);background:none;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;transition:all .2s}
+.seg button[aria-selected=true]{background:var(--accent);color:#04121b}
+.pane[hidden]{display:none}
+.pane{animation:fadeup .4s both}
+.obs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.obs div{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;font-size:14.5px;color:var(--muted)}
+.obs b{display:block;color:var(--text);margin-bottom:4px;font-weight:600}
+.att{display:inline-block;font:500 11.5px 'JetBrains Mono',monospace;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:6px;padding:1px 7px;margin-top:8px}
+.prof{display:grid;gap:16px}
+.pf{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:6px 26px}
+.pf header{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
+.pf h3{margin:0;font-size:19px}
+.fit{font:600 12px 'JetBrains Mono',monospace;border-radius:999px;padding:4px 12px}
+.fit.a{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.fit.b{color:#ffd166;background:color-mix(in srgb,#ffd166 14%,transparent)}
+.fit.c{color:var(--muted);background:rgba(255,255,255,.06)}
+.pf h4{margin:10px 0 4px;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.pf p{margin:0;color:var(--muted);font-size:14.5px}
+@media (max-width:700px){.pf{grid-template-columns:1fr}}
+.limits{border:1px dashed color-mix(in srgb,#ffd166 55%,transparent);border-radius:16px;padding:22px;color:var(--muted)}
+.limits h3{margin:0 0 8px;color:var(--text);font-size:18px}
+.limits ul{margin:10px 0 0;padding-left:20px}
+.limits li{margin:4px 0}
+
+/* lecciones y cierre */
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.final{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,transparent),var(--surface));padding:clamp(24px,5vw,44px);color:var(--muted)}
+.final h3{color:var(--text);margin:0 0 10px;font-size:22px}
+.final ul{margin:10px 0 22px;padding-left:20px}
+.final li{margin:6px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#04121b;text-decoration:none;font:600 15px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 34px -8px var(--accent)}
+footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<canvas id="flow" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="back mono" href="../">← <b>adrian</b>.sec</a>
+  <ul>
+    <li><a class="l" href="#metodologia">Metodología</a></li>
+    <li><a class="l" href="#rigor">Rigor</a></li>
+    <li><a class="l" href="#habilidades">Habilidades</a></li>
+    <li><a class="l" href="#perfilado">Perfilado</a></li>
+    <li><a class="l" href="#lecciones">Lecciones</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="pills mono rv"><span>Hack The Box</span><span>Sherlock · Forense</span><span>Análisis de .pcap</span><span>Metodología</span></div>
+  <h1 class="rv">De un <em>.pcap</em> a la cadena de ataque completa</h1>
+  <p class="lead rv">Reto de análisis forense de red: reconstruir, <b>solo a partir del tráfico capturado</b>, un ataque que va del acceso inicial a un servidor web hasta la escalada de privilegios y la persistencia dejada en el sistema. Aquí documento <b>cómo trabajo</b>, no la solución.</p>
+  <div class="notice rv"><i>✔</i><div><b>Alcance.</b> Esta página no incluye flags, claves de cifrado reales, nombres de archivos o rutas del atacante ni una guía reproducible paso a paso. Muestra el proceso de análisis, trasladable a cualquier incidente de características similares.</div></div>
+</header>
+
+<section class="s" id="metodologia">
+  <p class="eyebrow mono rv">Metodología en 7 fases</p>
+  <h2 class="t rv">Cómo se reconstruye un ataque<br>sin ver al atacante.</h2>
+  <p class="sub rv">Arriba, la cadena de ataque en genérico. Abajo, mis fases de análisis. Pulsa cualquiera y verás a qué parte del ataque corresponde.</p>
+  <div class="chain rv" id="chain" role="group" aria-label="Cadena de ataque genérica">
+    <button class="node" data-i="0"><small>01</small>Acceso inicial</button>
+    <button class="node" data-i="1"><small>02</small>Ejecución</button>
+    <button class="node" data-i="2"><small>03</small>Mando y control</button>
+    <button class="node" data-i="3"><small>04</small>Reconocimiento y herramientas</button>
+    <button class="node" data-i="4"><small>05</small>Escalada de privilegios</button>
+    <button class="node" data-i="5"><small>06</small>Post-explotación y persistencia</button>
+  </div>
+  <div class="steps rv" role="tablist" aria-label="Fases de análisis" id="steps"></div>
+  <div class="detail rv" id="detail" aria-live="polite"></div>
+  <div class="pager rv"><button id="prev" type="button">← fase anterior</button><button id="next" type="button">siguiente fase →</button></div>
+</section>
+
+<section class="s" id="rigor">
+  <p class="eyebrow mono rv">Rigor de trabajo</p>
+  <h2 class="t rv">Aislar, probar y<br>no dar nada por supuesto.</h2>
+  <p class="sub rv">Principios que aplico en cualquier análisis forense, y que se ven en cada una de las fases anteriores.</p>
+  <div class="grid" id="principles"></div>
+</section>
+
+<section class="s" id="herramientas">
+  <p class="eyebrow mono rv">Herramientas</p>
+  <h2 class="t rv">Lo que uso, y para qué.</h2>
+  <div class="tools rv" id="tools" role="group" aria-label="Herramientas"></div>
+  <p class="tooltxt rv" id="tooltxt">Pulsa una herramienta para ver en qué la usé.</p>
+</section>
+
+<section class="s" id="habilidades">
+  <p class="eyebrow mono rv">Habilidades demostradas</p>
+  <h2 class="t rv">Lo que esto demuestra,<br>en diez segundos.</h2>
+  <div class="grid" id="skills"></div>
+</section>
+
+<section class="s" id="perfilado">
+  <p class="eyebrow mono rv">Perfilado de actores</p>
+  <h2 class="t rv">¿Quién podría estar detrás?<br>Y cómo trabajan.</h2>
+  <p class="sub rv">Un ejercicio de perfilado por comportamiento. Separo lo que se ve en la captura, las hipótesis y lo que no se puede concluir.</p>
+  <div class="seg rv" role="tablist" aria-label="Perfilado" id="seg">
+    <button role="tab" aria-selected="true" data-p="hechos">Hechos observados</button>
+    <button role="tab" aria-selected="false" data-p="hipotesis">Hipótesis sobre el actor</button>
+    <button role="tab" aria-selected="false" data-p="limites">Lo que no se puede concluir</button>
+  </div>
+  <div class="pane" id="pane-hechos">
+    <div class="obs">
+      <div><b>Subida de un archivo ejecutable a una ruta web</b>Acceso inicial a través de un punto de carga del servidor.<br><span class="att">TA0001 Initial Access</span> <span class="att">T1505.003 Web Shell</span></div>
+      <div><b>Código con datos ofuscados</b>Ofuscación sencilla y reversible, sin técnicas avanzadas de evasión.<br><span class="att">T1027 Obfuscated Files</span></div>
+      <div><b>Canal de mando y control cifrado</b>Cifrado simétrico por encima de HTTP; la clave viajaba en el propio artefacto.<br><span class="att">T1573.001 Symmetric Cryptography</span></div>
+      <div><b>Reconocimiento del entorno</b>Información del sistema, usuario y privilegios antes de actuar.<br><span class="att">TA0007 Discovery</span></div>
+      <div><b>Herramienta pública de auditoría y escalada posterior</b>Auditoría de privilegios y, después, aprovechamiento de un hallazgo.<br><span class="att">TA0004 Privilege Escalation</span></div>
+      <div><b>Artefactos que quedan en el sistema</b>Archivos, carpetas y cuentas creadas.<br><span class="att">TA0003 Persistence</span></div>
+    </div>
+  </div>
+  <div class="pane" id="pane-hipotesis" hidden>
+    <div class="prof">
+      <article class="pf">
+        <header><h3>Oportunista / operador de acceso inicial</h3><span class="fit a">Compatible</span></header>
+        <div><h4>Cómo trabajan</h4><p>Automatizan y buscan volumen. Suben web shells a servidores expuestos, usan herramientas públicas y aprovechan el acceso enseguida o lo revenden. Suelen preocuparse poco de borrar huellas.</p></div>
+        <div><h4>Qué encaja y qué falta</h4><p>Encajan el uso de herramientas públicas, la ofuscación simple y la escalada con técnicas conocidas. Falta ver escaneo masivo o varios objetivos: una sola captura no lo muestra.</p></div>
+      </article>
+      <article class="pf">
+        <header><h3>Intrusión con fines económicos (p. ej. antesala de ransomware)</h3><span class="fit b">No concluyente</span></header>
+        <div><h4>Cómo trabajan</h4><p>Tras elevar privilegios pasan a movimiento lateral, exfiltración y cifrado, normalmente en ventanas de tiempo cortas y cuando hay poca vigilancia.</p></div>
+        <div><h4>Qué encaja y qué falta</h4><p>Elevar privilegios es el paso previo habitual. Pero la captura no llega a mostrar movimiento lateral, exfiltración ni cifrado, así que no hay evidencia de esa fase.</p></div>
+      </article>
+      <article class="pf">
+        <header><h3>Actor avanzado y dirigido</h3><span class="fit c">Poco respaldado</span></header>
+        <div><h4>Cómo trabajan</h4><p>Sigilo, persistencia a largo plazo, infraestructura propia y objetivos concretos. También reutilizan herramientas públicas para mezclarse con el tráfico normal.</p></div>
+        <div><h4>Qué encaja y qué falta</h4><p>Usar herramientas públicas no lo descarta, pero no hay indicios de sigilo, infraestructura propia ni de que el objetivo se eligiera a propósito.</p></div>
+      </article>
+    </div>
+  </div>
+  <div class="pane" id="pane-limites" hidden>
+    <div class="limits">
+      <h3>Perfilar no es atribuir</h3>
+      <p>Los comportamientos de esta captura son comunes a muchos actores. Atribuir un ataque a un grupo concreto exige más que técnicas:</p>
+      <ul>
+        <li>Infraestructura reutilizada o solapada con campañas conocidas.</li>
+        <li>Malware o herramientas propias con rasgos distintivos.</li>
+        <li>Cronología y patrones de actividad a lo largo del tiempo.</li>
+        <li>Víctimas y objetivos, es decir, a quién se ataca y por qué.</li>
+      </ul>
+      <p style="margin-top:12px">Además, este es un escenario didáctico: no hay un actor real detrás. Por eso lo trato como un ejercicio de razonamiento por comportamiento, con hipótesis marcadas como tales.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="lecciones">
+  <p class="eyebrow mono rv">Lecciones</p>
+  <h2 class="t rv">Lo que me llevo<br>como defensor.</h2>
+  <div class="lessons" id="lessons"></div>
+</section>
+
+<section class="s">
+  <div class="final rv">
+    <h3>¿Quieres ver el resto de mi trabajo?</h3>
+    <p>Este análisis es una parte de lo que hago: también practico ofensiva, OSINT y ciberinteligencia, y doy charlas como cibercooperante de INCIBE. Busco prácticas en ciberseguridad.</p>
+    <a class="btn" href="../">Volver al portfolio →</a>
+  </div>
+</section>
+<footer class="mono"><span>© 2026 Adrián Sánchez González</span><span>Contenido de aprendizaje · sin flags ni soluciones</span></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* progreso, nav, aparición, foco */
+var bar=$('#bar'),nav=$('#nav'),glow=$('#glow');
+function onScroll(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')';nav.classList.toggle('sc',h.scrollTop>10)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){glow.style.opacity=1;glow.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'}},{passive:true});
+document.addEventListener('mouseleave',function(){glow.style.opacity=0});
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1}):null;
+function reveal(el,i){if(io){el.style.transitionDelay=((i||0)%4)*60+'ms';io.observe(el)}else el.classList.add('in')}
+
+/* paquetes viajando por la red de fondo */
+var cv=$('#flow'),cx=cv.getContext('2d'),W,H,lanes=[],pk=[];
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  var n=Math.max(6,Math.round(H/90));lanes=[];for(var i=0;i<n;i++)lanes.push(40+i*(H-80)/(n-1));
+  pk=[];var c=Math.round(Math.min(26,W/55));for(var k=0;k<c;k++)pk.push(mk(true))}
+function mk(r){return{y:lanes[Math.floor(Math.random()*lanes.length)],x:r?Math.random()*W:-60,v:.6+Math.random()*1.6,l:14+Math.random()*34,a:.18+Math.random()*.4}}
+function draw(){cx.clearRect(0,0,W,H);
+  cx.strokeStyle='rgba(255,255,255,.035)';cx.lineWidth=1;lanes.forEach(function(y){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()});
+  pk.forEach(function(p,i){if(!reduced)p.x+=p.v;if(p.x>W+60)pk[i]=mk(false);
+    var g=cx.createLinearGradient(p.x-p.l,0,p.x,0);g.addColorStop(0,'rgba(56,189,248,0)');g.addColorStop(1,'rgba(56,189,248,'+p.a+')');
+    cx.fillStyle=g;cx.fillRect(p.x-p.l,p.y-1.5,p.l,3);cx.fillStyle='rgba(56,189,248,'+Math.min(1,p.a+.3)+')';cx.fillRect(p.x-2,p.y-2.5,5,5)})}
+function loop(){if(!document.hidden)draw();requestAnimationFrame(loop)}
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();if(reduced)draw()},200)});
+size();if(reduced)draw();else loop();
+
+/* fases */
+var P=[
+ {t:'Triage inicial',m:[],q:'Una pasada general para identificar los protocolos y los hosts relevantes.',r:'Al ser tráfico HTTP sin cifrar, las peticiones se leían directamente. Eso simplificó esta fase, pero obligaba a vigilar qué partes llevaban una capa de cifrado propia por encima. Decidí seguir las conversaciones TCP una a una.',s:'Contenido legible frente a capas cifradas dentro del propio HTTP.'},
+ {t:'Identificar el vector de entrada',m:[0],q:'El momento en que el atacante consigue dejar un archivo ejecutable en el servidor.',r:'Una petición de subida hacia un endpoint de carga, seguida de peticiones repetidas al archivo recién subido, dibuja el patrón «subo y ejecuto».',s:'Una extensión de código ejecutable del lado del servidor en una ruta accesible por web es, por sí sola, un indicador fuerte de compromiso.'},
+ {t:'Analizar el artefacto subido',m:[1],q:'Qué contenía realmente el archivo que subió el atacante.',r:'Mezclaba código legible, la lógica de arranque, con un bloque de datos ofuscados. Identifiqué el formato (una codificación numérica reversible con una fórmula sencilla), reconstruí el binario original y lo confirmé con su cabecera y herramientas de identificación de tipo de fichero.',s:'Una cabecera de fichero coherente tras reconstruir los datos.'},
+ {t:'Analizar el canal de mando y control',m:[2],q:'Cómo viajaban las órdenes del atacante.',r:'Las comunicaciones posteriores iban cifradas con un algoritmo simétrico. Seguí este orden: identificar el algoritmo en el código decompilado, localizar la clave y el vector de inicialización dentro del binario y comprobar el descifrado con una orden cuyo texto claro se podía anticipar.',s:'Un descifrado verificado contra un contenido esperable confirma el método.'},
+ {t:'Reconstruir la secuencia de órdenes',m:[3,4,5],q:'Qué hizo el atacante, orden por orden.',r:'Cada orden se extrajo, se descifró y se clasificó por su función: reconocimiento del entorno (sistema, usuario, privilegios); preparación de rutas y transferencia de herramientas; ejecución de una herramienta pública de auditoría de privilegios; una técnica de escalada a partir de un hallazgo de esa auditoría; y acciones de post-explotación.',s:'Un orden temporal coherente: reconocer, preparar, auditar, explotar.'},
+ {t:'Identificar la escalada de privilegios',m:[4],q:'Dónde termina el «mirar» y empieza el «aprovechar».',r:'Distinguí dos tipos de actividad: una herramienta de auditoría, que solo detecta configuraciones inseguras, y una técnica de explotación activa que aprovecha una de ellas para obtener privilegios de sistema. Separarlas muestra qué parte es «reconocimiento defendible» y cuál es el punto real de compromiso.',s:'El cambio de auditar configuraciones a explotar una de ellas.'},
+ {t:'Trazabilidad de artefactos y persistencia',m:[5],q:'Qué indicadores de compromiso deja un ataque así.',r:'Catalogué los archivos y carpetas creados y las cuentas de usuario añadidas, y qué elementos permanecen en disco frente a los que solo existen en memoria durante la ejecución.',s:'Los artefactos persistentes son los indicadores de compromiso que necesita la respuesta a incidentes.'}
+];
+var cur=0,stepsEl=$('#steps'),det=$('#detail'),nodes=$$('.node'),prev=$('#prev'),next=$('#next');
+P.forEach(function(p,i){var b=document.createElement('button');b.className='step';b.setAttribute('role','tab');b.innerHTML='<span>0'+(i+1)+'</span>'+p.t;b.addEventListener('click',function(){go(i)});stepsEl.appendChild(b)});
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function go(i){
+  cur=Math.max(0,Math.min(P.length-1,i));var p=P[cur];
+  $$('.step').forEach(function(b,k){b.setAttribute('aria-selected',k===cur?'true':'false')});
+  nodes.forEach(function(n){n.classList.toggle('on',p.m.indexOf(+n.dataset.i)>-1)});
+  det.innerHTML='<h3><span>Fase 0'+(cur+1)+'</span>'+esc(p.t)+'</h3><div><h4>Qué buscaba</h4><p>'+esc(p.q)+'</p></div><div><h4>Cómo lo razoné</h4><p>'+esc(p.r)+'</p></div><div class="sig"><h4>Señal clave</h4><p>'+esc(p.s)+'</p></div>';
+  prev.disabled=cur===0;next.disabled=cur===P.length-1;
+}
+prev.addEventListener('click',function(){go(cur-1)});next.addEventListener('click',function(){go(cur+1)});
+nodes.forEach(function(n){n.addEventListener('click',function(){var i=+n.dataset.i;for(var k=0;k<P.length;k++){if(P[k].m.indexOf(i)>-1){go(k);return}}})});
+go(0);
+
+/* herramientas */
+var T=[['Wireshark','Inspección de paquetes, reconstrucción de flujos TCP (Follow TCP Stream) y exportación de los bytes de paquetes concretos.'],['Python 3','Scripts propios para automatizar la extracción y el descifrado de las comunicaciones.'],['OpenSSL','Descifrado simétrico (AES-CBC) de las respuestas del servidor.'],['ilspycmd','Decompilación de ensamblados .NET a código C# legible para entender la lógica del artefacto.'],['Utilidades de Linux','base64, gunzip, file, strings, hexdump, grep y cut para decodificar, identificar y filtrar datos.']];
+var tl=$('#tools'),tt=$('#tooltxt');
+T.forEach(function(t,i){var b=document.createElement('button');b.className='tool';b.type='button';b.setAttribute('aria-pressed','false');b.textContent=t[0];b.addEventListener('click',function(){$$('.tool').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');tt.textContent=t[1]});tl.appendChild(b)});
+
+/* habilidades y lecciones */
+var S=[['Análisis de red','Análisis de tráfico de red y reconstrucción de sesiones TCP/HTTP.'],['Desofuscación','Identificación y desofuscación de payloads mediante ingeniería inversa de la lógica de codificación.'],['Criptografía aplicada','Descifrado simétrico a partir de claves embebidas en artefactos binarios.'],['Ingeniería inversa','Decompilación e interpretación de ensamblados .NET.'],['Post-explotación en Windows','Conceptos de tokens de privilegio, impersonation y escalada de privilegios.'],['Comunicación técnica','Documentación clara que separa explícitamente lo comprobado de lo deducido.']];
+var L=[['Detectar por comportamiento','Las herramientas públicas de auditoría y de administración remota las usan defensores y atacantes por igual. Basar la detección solo en el nombre o la firma de una herramienta se queda corto.'],['Separar auditar de explotar','Ver a alguien mirar configuraciones inseguras es una alerta temprana. Verle aprovecharlas es un incidente. La respuesta cambia de prioridad.'],['Un ejecutable en una ruta web ya es un incidente','Aunque no se vea nada más, un archivo de código ejecutable subido a una carpeta accesible por web merece investigación inmediata.'],['Hechos primero, hipótesis después','Documentar qué se ha comprobado y qué se ha deducido evita que una hipótesis se convierta en «verdad» en el informe.']];
+function cards(host,data,withN){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML=(withN?'<p class="n mono">0'+(i+1)+'</p>':'')+'<h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
+var R=[['Trabajar sobre copias','La captura original no se toca. Todo el análisis se hace sobre copias de trabajo, para poder volver siempre al punto de partida.'],['Aislar el material malicioso','Los artefactos extraídos del tráfico se analizan de forma estática, decompilando en lugar de ejecutar, y siempre fuera de sistemas de producción.'],['Aislar una variable cada vez','Separo el artefacto, el canal de comunicación y las órdenes. Así una hipótesis no contamina a la siguiente.'],['Probar antes de seguir','Cada método se valida antes de apoyarse en él: el binario reconstruido, con su cabecera; el descifrado, con una orden de contenido anticipable.'],['Hechos y deducciones por separado','Lo comprobado y lo deducido se documentan por separado, para que una hipótesis no acabe pasando por un hecho.'],['Cuidar los secretos','Claves, flags y datos sensibles no se publican. En cualquier script compartido van sustituidos por marcadores.']];
+cards('#skills',S,true);cards('#principles',R,true);cards('#lessons',L,true);
+
+/* pestañas de perfilado */
+$$('#seg button').forEach(function(b){b.addEventListener('click',function(){
+  $$('#seg button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+  ['hechos','hipotesis','limites'].forEach(function(k){$('#pane-'+k).hidden=k!==b.dataset.p});
+})});
+$$('.rv').forEach(function(el,i){reveal(el,i)});
+})();
+</script>
+</body>
+</html>

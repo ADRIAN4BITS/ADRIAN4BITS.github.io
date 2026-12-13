@@ -156,6 +156,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 </style>
 <style id="lt">html[data-theme=light]{--accent:#8c632e}</style>
 <link rel="stylesheet" href="../site.css">
+<script src="../i18n/gestion-proyectos.js"></script>
 <script src="../site.js" data-site></script>
 </head>
 <body>
@@ -204,8 +205,8 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
       </div>
       <div>
         <div class="res">
-          <div class="kpi"><small>Esfuerzo esperado E</small><b id="e">–</b><em>horas</em></div>
-          <div class="kpi"><small>Desviación σ</small><b id="sg">–</b><em>horas de incertidumbre</em></div>
+          <div class="kpi"><small>Esfuerzo esperado E</small><b id="e" data-dyn>–</b><em>horas</em></div>
+          <div class="kpi"><small>Desviación σ</small><b id="sg" data-dyn>–</b><em>horas de incertidumbre</em></div>
         </div>
         <div class="axis" id="axis"><div class="band" id="band"></div><i id="ao">O</i><i id="am">M</i><i id="ae" class="e">E</i><i id="ap">P</i></div>
         <p class="formula" id="pertmsg"></p>
@@ -235,9 +236,9 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
     <p>El valor monetario esperado de un riesgo es su probabilidad por su impacto en euros. La suma de todos justifica el porcentaje de contingencia sobre el presupuesto. Ajusta los valores.</p>
     <table class="rk" id="rk"><thead><tr><th>Riesgo (ejemplo)</th><th>Probabilidad</th><th>Impacto (€)</th><th style="text-align:right">EMV</th></tr></thead><tbody></tbody></table>
     <div class="tot">
-      <div class="kpi"><small>EMV total</small><b id="et">–</b><em>euros</em></div>
+      <div class="kpi"><small>EMV total</small><b id="et" data-dyn>–</b><em>euros</em></div>
       <div class="kpi"><small>Presupuesto base (ejemplo)</small><b style="color:var(--text)">100.000 €</b><em>valor ilustrativo</em></div>
-      <div class="kpi"><small>Contingencia sugerida</small><b id="ct">–</b><em>del presupuesto base</em></div>
+      <div class="kpi"><small>Contingencia sugerida</small><b id="ct" data-dyn>–</b><em>del presupuesto base</em></div>
     </div>
   </div>
 </section>
@@ -269,7 +270,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
-var fmt=function(n,d){return n.toLocaleString('es-ES',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})};
+var fmt=function(n,d){return n.toLocaleString((window.SITE&&SITE.lang()==='en')?'en-GB':'es-ES',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})};
 
 /* progreso, nav, aparición, foco */
 var bar=$('#bar'),nav=$('#nav'),glow=$('#glow');
@@ -390,6 +391,7 @@ var S=[['Estimación por tres puntos','Cálculo de esfuerzo esperado y desviaci�
 function cards(host,data,n){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML='<p class="n mono">0'+(i+1)+'</p><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
 cards('#lessons',L);cards('#sk',S);
 $$('.rv').forEach(function(el,i){reveal(el,i)});
+if(window.SITE)SITE.onLang(function(){pert();calc(true);emv()});
 })();
 </script>
 </body>

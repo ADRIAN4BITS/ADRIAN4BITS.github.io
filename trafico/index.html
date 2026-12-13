@@ -96,7 +96,7 @@ code{font-family:'JetBrains Mono',monospace;color:var(--text);background:rgba(va
 @media (max-width:520px){.lab{padding:12px}.pnl{padding:12px}.cells{gap:6px}.cell{min-height:68px}.cell .v{font-size:9.5px}.cell .e{font-size:7px;letter-spacing:-.2px;max-width:100%;overflow:hidden}}
 @keyframes pulse{50%{box-shadow:0 0 0 0 transparent,0 0 22px -4px var(--l2)}}
 .cell.o::after,.cell.d::after{position:absolute;top:-9px;left:-6px;font:700 10px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--ink,#04201c)}
-.cell.o::after{content:"origen"}.cell.d::after{content:"destino"}
+.cell.o::after{content:"origen"}.cell.d::after{content:"destino"}html[lang=en] .cell.o::after{content:"origin"}html[lang=en] .cell.d::after{content:"destination"}
 #route{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
 #route path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #route .rec{stroke:var(--accent);stroke-width:6;stroke-dasharray:2 10;animation:march 1s linear infinite;filter:drop-shadow(0 0 6px var(--accent))}
@@ -182,6 +182,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 </style>
 <style id="lt">html[data-theme=light]{--accent:#197569}</style>
 <link rel="stylesheet" href="../site.css">
+<script src="../i18n/trafico.js"></script>
 <script src="../site.js" data-site></script>
 </head>
 <body>
@@ -219,7 +220,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
       <span class="sp"></span>
       <label for="vel">Velocidad</label>
       <select id="vel"><option value="900">1×</option><option value="450" selected>2×</option><option value="220">4×</option></select>
-      <label for="loss">Pérdida UDP <b id="lossv" class="mono">0 %</b></label>
+      <label for="loss"><span>Pérdida UDP</span> <b id="lossv" class="mono" data-dyn>0 %</b></label>
       <input id="loss" type="range" min="0" max="60" step="5" value="0">
     </div>
     <div class="dgrid">
@@ -241,7 +242,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
       </div>
       <div>
         <div class="pnl">
-          <h3>Cruce seleccionado · <span id="selid">B2</span></h3>
+          <h3><span>Cruce seleccionado ·</span> <span id="selid" data-dyn>B2</span></h3>
           <p class="avg" style="margin-top:-4px">Últimas 5 lecturas (altura = velocidad) · de la más antigua a la más reciente</p>
           <div class="win" id="win"></div>
           <p class="avg" id="avg"></p>
@@ -250,7 +251,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
         </div>
         <div class="pnl">
           <h3>Red</h3>
-          <div class="cnt"><div><b id="c-s">0</b><span>lecturas UDP</span></div><div><b id="c-l">0</b><span>perdidas</span></div><div><b id="c-e">0</b><span>avisos RMI</span></div></div>
+          <div class="cnt"><div><b id="c-s" data-dyn>0</b><span>lecturas UDP</span></div><div><b id="c-l" data-dyn>0</b><span>perdidas</span></div><div><b id="c-e" data-dyn>0</b><span>avisos RMI</span></div></div>
           <p class="red" id="red">El central solo recibe los cambios de nivel.</p>
           <ul class="log" id="log" aria-live="polite"><li class="none">Aquí aparecerán los avisos de los agregadores al servicio central.</li></ul>
         </div>
@@ -430,7 +431,7 @@ function renderAll(){var R=route();renderCells(R);renderSel();renderNet();render
 
 /* construir interfaz */
 var cells=$('#cells');
-ids.forEach(function(id,i){var b=document.createElement('button');b.type='button';b.className='cell lv0';b.innerHTML='<b>'+id+'</b><span class="v"></span><span class="e"></span>';
+ids.forEach(function(id,i){var b=document.createElement('button');b.type='button';b.className='cell lv0';b.innerHTML='<b>'+id+'</b><span class="v" data-dyn></span><span class="e" data-dyn></span>';
   b.addEventListener('click',function(){sel=i;renderAll()});cells.appendChild(b)});
 NAMES.forEach(function(n,j){var b=document.createElement('button');b.type='button';b.textContent=n;b.style.setProperty('--c','var(--l'+j+')');
   b.addEventListener('click',function(){S[sel].target=j;renderSel()});$('#setl').appendChild(b)});

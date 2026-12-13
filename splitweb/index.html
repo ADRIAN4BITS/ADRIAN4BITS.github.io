@@ -163,6 +163,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 </style>
 <style id="lt">html[data-theme=light]{--accent:#624b8c}</style>
 <link rel="stylesheet" href="../site.css">
+<script src="../i18n/splitweb.js"></script>
 <script src="../site.js" data-site></script>
 </head>
 <body>
@@ -326,7 +327,7 @@ size();if(reduced)draw(0);else requestAnimationFrame(loop);
 /* ---------- demo: lógica de gastos y balance ---------- */
 var U=[['ana','Ana'],['luis','Luis'],['marta','Marta']],alias={};U.forEach(function(u){alias[u[0]]=u[1]});
 var gastos,nextId,liquidados,me=$('#me');
-var euros=function(c){return (c/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'};
+var euros=function(c){var en=window.SITE&&SITE.lang()==='en',n=(c/100).toLocaleString(en?'en-GB':'es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});return en?'€'+n:n+' €'};
 function init(){gastos=[{id:1,concepto:'Cena',c:6000,u:'ana',nuevo:false}];nextId=2;liquidados=0;me.value='ana';aviso('Aquí aparecerán los avisos, igual que los de la aplicación.','');render()}
 function aviso(t,k){var a=$('#alert');a.textContent=t;a.className='alert'+(k?' '+k:'')}
 function render(){
@@ -377,6 +378,7 @@ addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeM
 $('#msi').addEventListener('click',function(){liquidados+=gastos.length;gastos=[];closeModal();aviso('Liquidación realizada correctamente: los gastos dejan de computar.','ok');render()});
 $('#reset').addEventListener('click',init);
 init();
+if(window.SITE)SITE.onLang(function(){render()});
 
 /* ---------- arquitectura: flujos ---------- */
 var F={

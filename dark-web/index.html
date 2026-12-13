@@ -152,6 +152,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 </style>
 <style id="lt">html[data-theme=light]{--accent:#804389}</style>
 <link rel="stylesheet" href="../site.css">
+<script src="../i18n/dark-web.js"></script>
 <script src="../site.js" data-site></script>
 </head>
 <body>
@@ -313,7 +314,7 @@ var MY=[
  ['«Entrar en la dark web es un delito»','En España el mero uso de Tor no está prohibido. La responsabilidad recae en lo que se hace dentro: contratar o pagar un servicio ilegal, por ejemplo. Información divulgativa, no asesoramiento legal.']
 ];
 MY.forEach(function(m,i){var c=document.createElement('button');c.type='button';c.className='card myth rv';c.setAttribute('aria-expanded','false');
-  c.innerHTML='<p class="tg">Mito</p><p class="q">'+esc(m[0])+'</p><p class="hint mono">toca para ver la realidad</p><div class="a"><p class="tg">Realidad</p>'+esc(m[1])+'</div>';
+  c.innerHTML='<p class="tg">Mito</p><p class="q">'+esc(m[0])+'</p><p class="hint mono">toca para ver la realidad</p><div class="a"><p class="tg">Realidad</p><span>'+esc(m[1])+'</span></div>';
   c.addEventListener('click',function(){var o=c.classList.toggle('open');c.setAttribute('aria-expanded',o?'true':'false')});
   c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
   $('#my').appendChild(c);reveal(c,i)});

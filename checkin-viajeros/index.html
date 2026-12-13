@@ -142,6 +142,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 </style>
 <style id="lt">html[data-theme=light]{--accent:#8a700c}</style>
 <link rel="stylesheet" href="../site.css">
+<script src="../i18n/checkin-viajeros.js"></script>
 <script src="../site.js" data-site></script>
 </head>
 <body>
@@ -182,7 +183,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
       <div class="pnl">
         <h3>Resultado</h3>
         <p class="cap" id="st" style="font-weight:700;font-size:18px;margin:0 0 10px"></p>
-        <pre class="hx" id="xm"></pre>
+        <pre class="hx" id="xm" data-noi18n></pre>
         <p class="tip">La estructura del XML es <b>ilustrativa</b>: los nombres reales los define el esquema (XSD) del Ministerio. La letra del DNI y del NIE se comprueba con el algoritmo oficial.</p>
       </div>
     </div>
@@ -199,7 +200,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
         <h3>Fechas de la reserva</h3>
         <div class="fld"><label for="d-res">Reserva hecha</label><input id="d-res" type="datetime-local" value="2027-03-10T12:00"></div>
         <div class="fld"><label for="d-ent">Inicio de la estancia</label><input id="d-ent" type="datetime-local" value="2027-03-20T16:00"></div>
-        <div class="fld"><label for="d-now">Simular el reloj: <b class="mono" id="d-nowv"></b></label><input id="d-now" type="range" min="0" max="100" value="3" style="width:100%;accent-color:var(--accent)"></div>
+        <div class="fld"><label for="d-now"><span>Simular el reloj:</span> <b class="mono" id="d-nowv" data-dyn></b></label><input id="d-now" type="range" min="0" max="100" value="3" style="width:100%;accent-color:var(--accent)"></div>
         <label class="chk" style="margin-top:10px"><input type="checkbox" id="c-a"><span>Reserva comunicada</span></label>
         <label class="chk" style="margin-top:8px"><input type="checkbox" id="c-b"><span>Parte de viajeros enviado</span></label>
       </div>
@@ -231,10 +232,10 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
     <div class="two">
       <div class="pnl">
         <h3>Supuestos</h3>
-        <div class="fld"><label for="q-r">Reservas al año: <b class="mono" id="q-rv"></b></label><input id="q-r" type="range" min="10" max="600" step="10" value="100" style="width:100%;accent-color:var(--accent)"></div>
-        <div class="fld"><label for="q-m">Minutos por reserva a mano: <b class="mono" id="q-mv"></b></label><input id="q-m" type="range" min="5" max="30" step="1" value="12" style="width:100%;accent-color:var(--accent)"></div>
-        <div class="fld"><label for="q-d">Horas de desarrollo: <b class="mono" id="q-dv"></b></label><input id="q-d" type="range" min="20" max="150" step="5" value="70" style="width:100%;accent-color:var(--accent)"></div>
-        <div class="fld"><label for="q-t">Horas de mantenimiento al año: <b class="mono" id="q-tv"></b></label><input id="q-t" type="range" min="5" max="40" step="1" value="20" style="width:100%;accent-color:var(--accent)"></div>
+        <div class="fld"><label for="q-r"><span>Reservas al año:</span> <b class="mono" id="q-rv" data-dyn></b></label><input id="q-r" type="range" min="10" max="600" step="10" value="100" style="width:100%;accent-color:var(--accent)"></div>
+        <div class="fld"><label for="q-m"><span>Minutos por reserva a mano:</span> <b class="mono" id="q-mv" data-dyn></b></label><input id="q-m" type="range" min="5" max="30" step="1" value="12" style="width:100%;accent-color:var(--accent)"></div>
+        <div class="fld"><label for="q-d"><span>Horas de desarrollo:</span> <b class="mono" id="q-dv" data-dyn></b></label><input id="q-d" type="range" min="20" max="150" step="5" value="70" style="width:100%;accent-color:var(--accent)"></div>
+        <div class="fld"><label for="q-t"><span>Horas de mantenimiento al año:</span> <b class="mono" id="q-tv" data-dyn></b></label><input id="q-t" type="range" min="5" max="40" step="1" value="20" style="width:100%;accent-color:var(--accent)"></div>
       </div>
       <div class="pnl"><h3>Resultado</h3><div class="res" id="qo"></div><p class="tip" id="qn"></p></div>
     </div>
@@ -355,7 +356,7 @@ function fdt(d){return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHou
 function dur(ms){var neg=ms<0;ms=Math.abs(ms);var h=Math.floor(ms/3600000),m=Math.round(ms%3600000/60000);return (neg?'hace ':'')+h+' h '+pad(m)+' min'}
 function plazos(){
   var a=new Date($('#d-res').value),b=new Date($('#d-ent').value);
-  if(isNaN(a)||isNaN(b)){$('#rs').innerHTML='<div>Revisa las fechas<b>incompletas</b></div>';return}
+  if(isNaN(a)||isNaN(b)){$('#rs').innerHTML='<div><span>Revisa las fechas</span><b data-dyn>incompletas</b></div>';return}
   var span=Math.max(b-a+48*3600000,3600000),now=new Date(a.getTime()+span*($('#d-now').value/100));
   $('#d-nowv').textContent=fdt(now);
   var items=[['Reserva comunicada',new Date(a.getTime()+864e5),$('#c-a').checked],['Parte de viajeros enviado',new Date(b.getTime()+864e5),$('#c-b').checked]];
@@ -366,7 +367,7 @@ function plazos(){
     else if(left<0){cls='bad';txt='VENCIDO ('+dur(left)+')';late++}
     else if(left<6*3600000){cls='warn';txt='quedan '+dur(left);soon++}
     else{cls='';txt='quedan '+dur(left)}
-    html+='<div class="'+cls+'"><span>'+esc(it[0])+'<br><small style="color:var(--muted)">límite: '+esc(fdt(it[1]))+'</small></span><b>'+esc(txt)+'</b></div>'});
+    html+='<div class="'+cls+'"><span>'+esc(it[0])+'<br><small style="color:var(--muted)">límite: '+esc(fdt(it[1]))+'</small></span><b data-dyn>'+esc(txt)+'</b></div>'});
   $('#rs').innerHTML=html;
   $('#rn').innerHTML=late?'<b>Alerta roja:</b> el sistema avisaría por correo en cuanto un envío falla o vence.':(soon?'<b>Alerta amarilla:</b> quedan pocas horas y el aviso ya habría salido.':'<b>Sin alertas.</b> El sistema reintenta envíos fallidos y avisa antes de que se pase el plazo.')}
 ['d-res','d-ent','d-now'].forEach(function(i){$('#'+i).addEventListener('input',plazos)});['c-a','c-b'].forEach(function(i){$('#'+i).addEventListener('change',plazos)});plazos();
@@ -393,16 +394,17 @@ method($('#mt'),$('#prog'),$('#step'),[
 ]);
 
 /* ---- cuentas ---- */
-function eur(n){return n.toLocaleString('es-ES',{maximumFractionDigits:1})}
+function eur(n){return n.toLocaleString((window.SITE&&SITE.lang()==='en')?'en-GB':'es-ES',{maximumFractionDigits:1})}
 function cuentas(){
   var R=+$('#q-r').value,M=+$('#q-m').value,D=+$('#q-d').value,T=+$('#q-t').value;
   $('#q-rv').textContent=R;$('#q-mv').textContent=M+' min';$('#q-dv').textContent=D+' h';$('#q-tv').textContent=T+' h';
   var man=R*M/60,net=man-T,pay=net>0?D/net:null;
-  var h='<div>Tiempo a mano al año<b>'+eur(man)+' h</b></div><div>Mantenimiento al año<b>'+eur(T)+' h</b></div><div class="'+(net>0?'ok':'bad')+'">Ahorro neto al año<b>'+(net>0?'+':'')+eur(net)+' h</b></div><div class="u">Amortizar el desarrollo<b>'+(pay?eur(pay)+' años':'no se amortiza')+'</b></div>';
+  var h='<div><span>Tiempo a mano al año</span><b data-dyn>'+eur(man)+' h</b></div><div><span>Mantenimiento al año</span><b data-dyn>'+eur(T)+' h</b></div><div class="'+(net>0?'ok':'bad')+'"><span>Ahorro neto al año</span><b data-dyn>'+(net>0?'+':'')+eur(net)+' h</b></div><div class="u"><span>Amortizar el desarrollo</span><b data-dyn>'+(pay?eur(pay)+' años':'no se amortiza')+'</b></div>';
   $('#qo').innerHTML=h;
   var be=Math.ceil(T*60/M/10)*10;
   $('#qn').innerHTML=net>0?'<b>Compensa en tiempo</b> solo si el servicio dura lo suficiente. Con estos supuestos, a partir de unas <b>'+be+'</b> reservas al año se empieza a ahorrar. El dinero (unos 100 € al año) aparte.':'<b>No compensa.</b> Con estos supuestos hacen falta más de <b>'+be+'</b> reservas al año para que el ahorro supere al mantenimiento. Lo que sí compensa es un punto intermedio: un formulario más la carga masiva del portal.'}
 ['q-r','q-m','q-d','q-t'].forEach(function(i){$('#'+i).addEventListener('input',cuentas)});cuentas();
+if(window.SITE)SITE.onLang(function(){cuentas();plazos();paint()});
 
 /* ---- decisión y requisitos ---- */
 cards('#dc',[['Faltan recursos','Un servicio que maneja datos personales y debe cumplir plazos legales necesita tiempo de desarrollo, un servidor y mantenimiento continuado que no había.'],['El balance no sale','Para un solo alojamiento, el tiempo de mantenimiento al año se acerca al que se ahorra al no introducir los datos a mano.'],['El riesgo pesa más que el ahorro','Si algo se estropea y se pasa el plazo, hay un incumplimiento. El plan B manual tendría que seguir ahí igualmente.'],['Existe un punto intermedio','Un formulario online y un conversor a la plantilla de carga masiva del portal evitan servidor y credenciales de servicio web.'],['Sigue siendo un buen proyecto','Como idea de aprendizaje toca formularios, servicios SOAP, XML, planificación de plazos y RGPD en un caso real.'],['Se puede retomar','Con más volumen de reservas o con un equipo, el diseño está listo para empezar por el recorrido mínimo.']]);

@@ -16,6 +16,19 @@
     else lang = /^es/i.test(navigator.language || 'es') ? 'es' : 'en';
   }
   var listeners = [];
+  var pats = [];
+  if (dict) Object.keys(dict).forEach(function (k) {
+    if (k.indexOf('re:') === 0) { try { pats.push({ re: new RegExp(k.slice(3)), en: dict[k] }); } catch (e) {} }
+  });
+  function lookup(k) {
+    var v = dict[k];
+    if (v !== undefined && k.indexOf('re:') !== 0) return v;
+    for (var i = 0; i < pats.length; i++) {
+      var m = pats[i].re.exec(k);
+      if (m) return pats[i].en.replace(/\$(\d)/g, function (x, n) { return m[n] !== undefined ? m[n] : ''; });
+    }
+    return undefined;
+  }
 
   /* ---------- textos propios de los controles ---------- */
   var UI = {
@@ -52,31 +65,39 @@
   }
   function walk(el, out) {
     if (skipEl(el)) return;
-    if (hasLetters(el.textContent) && inlineOnly(el)) { out.push(el); return; }
+    if (hasLetters(el.textContent) && inlineOnly(el) && !el.querySelector('[data-dyn]')) { out.push(el); return; }
     for (var c = el.firstElementChild; c; c = c.nextElementSibling) walk(c, out);
   }
   function collect() {
+    units = units.filter(function (u) { return u.el.isConnected; });
     var fresh = [];
     walk(D.body, fresh);
-    var known = units.map(function (u) { return u.el; });
     fresh.forEach(function (el) {
-      if (known.indexOf(el) === -1) units.push({ el: el, es: el.innerHTML, key: norm(el.innerHTML) });
+      if (!el.__u) { el.__u = 1; units.push({ el: el, es: el.innerHTML, key: norm(el.innerHTML), cur: el.innerHTML }); }
     });
-    var seen = attrUnits.map(function (a) { return a.el + '|' + a.attr; });
     D.querySelectorAll('[aria-label],[placeholder],[title],[alt]').forEach(function (el) {
       if (el.closest('.sitectl')) return;
       ['aria-label', 'placeholder', 'title', 'alt'].forEach(function (a) {
         if (el.hasAttribute(a) && !el.hasAttribute('data-noi18n')) {
           var found = attrUnits.some(function (u) { return u.el === el && u.attr === a; });
-          if (!found) attrUnits.push({ el: el, attr: a, es: el.getAttribute(a) });
+          if (!found) attrUnits.push({ el: el, attr: a, es: el.getAttribute(a), cur: el.getAttribute(a) });
         }
       });
+    });
+    attrUnits = attrUnits.filter(function (a) { return a.el.isConnected; });
+  }
+  function refreshChanged() {
+    units.forEach(function (u) {
+      if (u.el.isConnected && u.el.innerHTML !== u.cur) { u.es = u.el.innerHTML; u.key = norm(u.es); u.cur = u.es; }
+    });
+    attrUnits.forEach(function (a) {
+      if (a.el.isConnected && a.el.getAttribute(a.attr) !== a.cur) { a.es = a.el.getAttribute(a.attr); a.cur = a.es; }
     });
   }
   function t(es) {
     if (lang === 'en' && dict) {
       var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(es);
-      var v = dict[norm(m[2])];
+      var v = lookup(norm(m[2]));
       if (v !== undefined) return m[1] + v + m[3];
     }
     return es;
@@ -94,23 +115,56 @@
   function apply() {
     H.setAttribute('lang', lang);
     if (!dict) return;
+    refreshChanged();
     collect();
     units.forEach(function (u) {
       if (!u.el.isConnected) return;
-      var en = lang === 'en' ? dict[u.key] : undefined;
+      var en = lang === 'en' ? lookup(u.key) : undefined;
       u.el.innerHTML = en !== undefined ? en : u.es;
+      u.cur = u.el.innerHTML;
     });
     attrUnits.forEach(function (a) {
-      var en = lang === 'en' ? dict[norm(a.es)] : undefined;
+      var en = lang === 'en' ? lookup(norm(a.es)) : undefined;
       a.el.setAttribute(a.attr, en !== undefined ? en : a.es);
+      a.cur = a.el.getAttribute(a.attr);
     });
     var m = metas();
-    var tt = lang === 'en' ? dict[norm(m.title)] : undefined;
+    var tt = lang === 'en' ? lookup(norm(m.title)) : undefined;
     D.title = tt !== undefined ? tt : m.title;
     m.items.forEach(function (it) {
-      var en = lang === 'en' ? dict[norm(it.es)] : undefined;
+      var en = lang === 'en' ? lookup(norm(it.es)) : undefined;
       it.el.setAttribute('content', en !== undefined ? en : it.es);
     });
+    watch();
+  }
+  /* Contenido que el JS de la página genera después de cargar */
+  var obs = null, timer = 0;
+  function sync() {
+    timer = 0;
+    if (lang !== 'en' || !dict) return;
+    refreshChanged();
+    collect();
+    units.forEach(function (u) {
+      if (!u.el.isConnected) return;
+      var en = lookup(u.key);
+      if (en !== undefined && u.el.innerHTML === u.es) { u.el.innerHTML = en; u.cur = u.el.innerHTML; }
+    });
+    attrUnits.forEach(function (a) {
+      var en = lookup(norm(a.es));
+      if (en !== undefined && a.el.getAttribute(a.attr) === a.es) { a.el.setAttribute(a.attr, en); a.cur = en; }
+    });
+    if (obs) obs.takeRecords();
+  }
+  function watch() {
+    if (!dict || typeof MutationObserver === 'undefined') return;
+    if (lang !== 'en') { if (obs) { obs.disconnect(); obs = null; } return; }
+    if (obs) return;
+    obs = new MutationObserver(function (recs) {
+      var real = recs.some(function (r) { var n = r.target.nodeType === 1 ? r.target : r.target.parentNode; return n && !n.closest('.sitectl'); });
+      /* Se traduce en el mismo microtarea de la mutación: así no llega a pintarse el español */
+      if (real) { if (timer) { clearTimeout(timer); timer = 0; } sync(); }
+    });
+    obs.observe(D.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'placeholder', 'title', 'alt'] });
   }
   function setLang(l) {
     if (!dict || l === lang) return;
@@ -172,7 +226,7 @@
     onLang: function (f) { listeners.push(f); },
     refresh: apply,
     setLang: setLang,
-    units: function () { collect(); return units.map(function (u) { return u.key; }); },
-    attrs: function () { collect(); return attrUnits.map(function (a) { return norm(a.es); }); }
+    units: function () { refreshChanged(); collect(); return units.map(function (u) { return u.key; }); },
+    attrs: function () { refreshChanged(); collect(); return attrUnits.map(function (a) { return norm(a.es); }); }
   };
 })();

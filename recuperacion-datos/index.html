@@ -165,6 +165,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 </style>
 <style id="lt">html[data-theme=light]{--accent:#5a7f1d}</style>
 <link rel="stylesheet" href="../site.css">
+<script src="../i18n/recuperacion-datos.js"></script>
 <script src="../site.js" data-site></script>
 </head>
 <body>
@@ -200,8 +201,8 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
     <div class="scn" aria-hidden="true"><i id="scan"></i></div>
     <div class="dleg"><span><i style="background:var(--ix)"></i>índice del sistema de archivos</span><span><i style="background:var(--accent)"></i>foto</span><span><i style="background:var(--rc)"></i>grabación de la tele</span><span><i style="border:1px dashed var(--accent)"></i>foto invisible</span></div>
     <div class="dgrid">
-      <div class="pnl"><h3>Qué pasa ahora</h3><p class="cap" id="cap"></p><div class="cnt"><div><b id="n-ph">0</b><span>fotos en el disco</span></div><div><b id="n-vi">0</b><span>visibles</span></div><div><b id="n-lo">0</b><span>pisadas</span></div><div><b id="n-re">0</b><span>recuperadas</span></div></div></div>
-      <div class="pnl"><h3>Dos puntos de vista</h3><div class="two"><div>Lo que ve el ordenador<b id="v1"></b></div><div>Lo que hay de verdad<b id="v2"></b></div></div><p class="tip"><b>Idea clave:</b> al formatear se reescribe el <i>índice</i>, no las páginas. Mientras nada las pise, las fotos siguen físicamente en el disco.</p></div>
+      <div class="pnl"><h3>Qué pasa ahora</h3><p class="cap" id="cap"></p><div class="cnt"><div><b id="n-ph" data-dyn>0</b><span>fotos en el disco</span></div><div><b id="n-vi" data-dyn>0</b><span>visibles</span></div><div><b id="n-lo" data-dyn>0</b><span>pisadas</span></div><div><b id="n-re" data-dyn>0</b><span>recuperadas</span></div></div></div>
+      <div class="pnl"><h3>Dos puntos de vista</h3><div class="two"><div><span>Lo que ve el ordenador</span><b id="v1" data-dyn></b></div><div><span>Lo que hay de verdad</span><b id="v2" data-dyn></b></div></div><p class="tip"><b>Idea clave:</b> al formatear se reescribe el <i>índice</i>, no las páginas. Mientras nada las pise, las fotos siguen físicamente en el disco.</p></div>
     </div>
     <div style="margin-top:16px"><button class="mini" id="play" type="button">▶ reproducir</button></div>
   </div>
@@ -249,7 +250,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
       <input id="tot" type="number" min="1" value="3907029168">
       <label for="gb">GB ocupados por lo recuperado hasta ahora</label>
       <input id="gb" type="number" min="0" step="0.1" value="5">
-      <label for="cl">Parte que se elimina al limpiar: <b id="clv" class="mono">30 %</b></label>
+      <label for="cl"><span>Parte que se elimina al limpiar:</span> <b id="clv" data-dyn class="mono">30 %</b></label>
       <input id="cl" type="range" min="0" max="90" step="5" value="30">
     </div>
     <div class="pnl">
@@ -416,13 +417,13 @@ function mp(){var m=M[mcur];
 mp();
 
 /* ---------- calculadora ---------- */
-function fmtn(n,d){return n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function fmtn(n,d){return n.toLocaleString((window.SITE&&SITE.lang()==='en')?'en-GB':'es-ES',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function calc(){
   var s=+$('#sec').value,t=+$('#tot').value,g=+$('#gb').value,c=+$('#cl').value;$('#clv').textContent=c+' %';
   var o=$('#out');
-  if(!(s>0&&t>0&&s<=t&&g>=0)){o.innerHTML='<div>Revisa los datos<b>el sector no puede superar el total</b></div>';return}
+  if(!(s>0&&t>0&&s<=t&&g>=0)){o.innerHTML='<div><span>Revisa los datos</span><b data-dyn>el sector no puede superar el total</b></div>';return}
   var frac=s/t,read=s*512/1e9,total=g/frac,clean=total*(1-c/100);
-  o.innerHTML='<div>Disco leído<b>'+fmtn(frac*100,1)+' %</b></div><div>Datos leídos<b>'+fmtn(read,0)+' GB</b></div><div>Ocupará sin limpiar<b>'+fmtn(total,1)+' GB</b></div><div class="u">Tras limpiar<b>'+fmtn(clean,1)+' GB</b></div>'}
+  o.innerHTML='<div><span>Disco leído</span><b data-dyn>'+fmtn(frac*100,1)+' %</b></div><div><span>Datos leídos</span><b data-dyn>'+fmtn(read,0)+' GB</b></div><div><span>Ocupará sin limpiar</span><b data-dyn>'+fmtn(total,1)+' GB</b></div><div class="u"><span>Tras limpiar</span><b data-dyn>'+fmtn(clean,1)+' GB</b></div>'}
 ['#sec','#tot','#gb','#cl'].forEach(function(s){$(s).addEventListener('input',calc)});calc();
 
 /* ---------- tarjetas ---------- */
@@ -431,6 +432,7 @@ var K=[['Recuperación de datos','Diagnóstico de un disco aparentemente vacío 
 function cards(host,data){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML='<p class="n mono">0'+(i+1)+'</p><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
 cards('#tr',X);cards('#sk',K);
 $$('.rv').forEach(function(el,i){reveal(el,i)});
+if(window.SITE)SITE.onLang(function(){calc()});
 })();
 </script>
 </body>

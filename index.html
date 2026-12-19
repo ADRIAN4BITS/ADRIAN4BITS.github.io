@@ -116,10 +116,9 @@ html[data-theme=dark] .doc{background-color:#f2eee3}
 .doc.done .conf{color:#9b958a;border-color:#9b958a}
 .doc.done .conf::after{transform:scaleX(1)}
 .dtop{display:flex;gap:16px;align-items:center;margin:0 0 10px}
-.print{flex:none;width:64px;height:76px;border:1.5px dashed rgba(27,26,23,.35);border-radius:6px;display:grid;place-items:center;position:relative}
-.print svg{width:44px;height:54px}
-.print svg path,.print svg ellipse{fill:none;stroke:#1b1a17;stroke-width:1.3;stroke-linecap:round;opacity:.75}
-.print small{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:8.5px;letter-spacing:.16em;color:#6b675e}
+.print{flex:none;width:78px;height:92px;padding:4px;background:#fff;border:1px solid rgba(27,26,23,.18);border-radius:3px;position:relative;transform:rotate(-3deg);box-shadow:0 4px 10px -4px rgba(0,0,0,.3)}
+.print img{width:100%;height:100%;object-fit:cover;border-radius:2px;filter:saturate(.85) contrast(1.05);pointer-events:none}
+.print small{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:8.5px;letter-spacing:.16em;color:#6b675e}
 .dt{font:800 23px Inter,sans-serif;letter-spacing:-.03em;margin:0 0 4px}
 .lvl{margin:0;font-size:11px;color:#6b675e;letter-spacing:.06em}
 .lvl b{color:#c2261d}
@@ -147,7 +146,7 @@ html[data-theme=dark] .doc{background-color:#f2eee3}
 @keyframes stamp{to{opacity:.92;transform:rotate(-14deg) scale(1)}}
 @media (max-width:960px){.hero{grid-template-columns:1fr;gap:56px}.stage{justify-self:start}.wall{inset:-60px -40px}}
 @media (max-width:480px){.hint{left:0;top:-14px}.col img{width:150px}}
-@media (max-width:480px){.docw{padding-left:12px;margin-left:4px}.folder{transform:rotate(-2deg)}.ftab{left:10px}.doc{padding:22px 16px 16px}.fl li{grid-template-columns:86px minmax(0,1fr)}.print{display:none}.stamp{font-size:16px}}
+@media (max-width:480px){.docw{padding-left:12px;margin-left:4px}.folder{transform:rotate(-2deg)}.ftab{left:10px}.doc{padding:22px 16px 16px}.fl li{grid-template-columns:86px minmax(0,1fr)}.print{width:62px;height:74px;padding:3px}.dtop{gap:12px}.dt{font-size:20px}.stamp{font-size:16px}}
 
 /* franja de capturas */
 .reel{overflow:hidden;padding:8px 0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -338,7 +337,7 @@ footer{margin-top:120px;border-top:1px solid var(--line);padding:56px 0 28px}
       <svg class="clip" viewBox="0 0 22 62" aria-hidden="true"><path d="M7 20 V8 a4 4 0 0 1 8 0 V48 a6 6 0 0 1 -12 0 V14" fill="none" stroke="#8d939c" stroke-width="2.4" stroke-linecap="round"/></svg>
       <div class="dh"><div><b><span class="es">Informe de perfil</span><span class="en">Profile report</span></b>Nº 2026-AS · <span class="es">hoja 1/1</span><span class="en">sheet 1/1</span></div><span class="conf"><span class="es">Clasificado</span><span class="en">Classified</span></span></div>
       <div class="dtop">
-        <div class="print" aria-hidden="true"><svg viewBox="0 0 44 54"><ellipse cx="22" cy="28" rx="4" ry="6"/><path d="M14 30c0-6 3.5-11 8-11s8 5 8 11"/><path d="M10 34c-1-10 4-18 12-18s13 8 12 18"/><path d="M7 30c0-12 6-20 15-20s15 8 15 20"/><path d="M5 24c2-10 8-16 17-16s15 6 17 16"/><path d="M18 46c-3-4-4-9-4-14"/><path d="M26 47c2-4 3-9 3-15"/><path d="M22 50v-14"/><path d="M12 43c-2-3-3-7-3-11"/><path d="M32 43c2-3 3-7 3-12"/><path d="M9 7c4-3 8-4 13-4s9 1 13 4"/></svg><small><span class="es">HUELLA</span><span class="en">PRINT</span></small></div>
+        <div class="print"><img src="img/adrian.jpg" alt="Adrián Sánchez González" width="240" height="285" draggable="false"><small><span class="es">SUJETO</span><span class="en">SUBJECT</span></small></div>
         <div><p class="dt"><span class="es">Perfil del analista</span><span class="en">Analyst profile</span></p><p class="lvl"><span class="es">Acceso autorizado: <b>Recursos Humanos</b></span><span class="en">Cleared for: <b>HR &amp; recruiters</b></span></p></div>
       </div>
       <ul class="fl">

@@ -68,6 +68,7 @@ h1 u{text-decoration:none;position:relative;white-space:nowrap}
 h1 u svg{position:absolute;left:-2%;bottom:-.12em;width:104%;height:.32em;overflow:visible}
 h1 u path{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.1s .5s cubic-bezier(.6,0,.3,1) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){h1 u path{stroke-dashoffset:0!important}}
 .lead{max-width:560px;font-size:clamp(17px,1.5vw,19px);line-height:1.6;color:var(--muted);margin:0 0 30px}
 .lead b{color:var(--text);font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
@@ -115,8 +116,8 @@ html[data-theme=dark] .doc{background-color:#f2eee3}
 .conf::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:3px;background:#1b1a17;transform:scaleX(0);transform-origin:left;transition:transform .35s .1s}
 .doc.done .conf{color:#9b958a;border-color:#9b958a}
 .doc.done .conf::after{transform:scaleX(1)}
-.dtop{display:flex;gap:16px;align-items:center;margin:0 0 10px}
-.print{flex:none;width:78px;height:92px;padding:4px;background:#fff;border:1px solid rgba(27,26,23,.18);border-radius:3px;position:relative;transform:rotate(-3deg);box-shadow:0 4px 10px -4px rgba(0,0,0,.3)}
+.dtop{display:flex;gap:20px;align-items:center;margin:4px 0 22px}
+.print{flex:none;width:150px;height:147px;padding:4px;background:#fff;border:1px solid rgba(27,26,23,.18);border-radius:3px;position:relative;transform:rotate(-3deg);box-shadow:0 4px 10px -4px rgba(0,0,0,.3)}
 .print img{width:100%;height:100%;object-fit:cover;border-radius:2px;filter:saturate(.85) contrast(1.05);pointer-events:none}
 .print small{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:8.5px;letter-spacing:.16em;color:#6b675e}
 .dt{font:800 23px Inter,sans-serif;letter-spacing:-.03em;margin:0 0 4px}
@@ -146,7 +147,7 @@ html[data-theme=dark] .doc{background-color:#f2eee3}
 @keyframes stamp{to{opacity:.92;transform:rotate(-14deg) scale(1)}}
 @media (max-width:960px){.hero{grid-template-columns:1fr;gap:56px}.stage{justify-self:start}.wall{inset:-60px -40px}}
 @media (max-width:480px){.hint{left:0;top:-14px}.col img{width:150px}}
-@media (max-width:480px){.docw{padding-left:12px;margin-left:4px}.folder{transform:rotate(-2deg)}.ftab{left:10px}.doc{padding:22px 16px 16px}.fl li{grid-template-columns:86px minmax(0,1fr)}.print{width:62px;height:74px;padding:3px}.dtop{gap:12px}.dt{font-size:20px}.stamp{font-size:16px}}
+@media (max-width:480px){.docw{padding-left:12px;margin-left:4px}.folder{transform:rotate(-2deg)}.ftab{left:10px}.doc{padding:22px 16px 16px}.fl li{grid-template-columns:86px minmax(0,1fr)}.print{width:104px;height:102px;padding:3px}.dtop{gap:12px}.dt{font-size:20px}.stamp{font-size:16px}}
 
 /* franja de capturas */
 .reel{overflow:hidden;padding:8px 0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -337,7 +338,7 @@ footer{margin-top:120px;border-top:1px solid var(--line);padding:56px 0 28px}
       <svg class="clip" viewBox="0 0 22 62" aria-hidden="true"><path d="M7 20 V8 a4 4 0 0 1 8 0 V48 a6 6 0 0 1 -12 0 V14" fill="none" stroke="#8d939c" stroke-width="2.4" stroke-linecap="round"/></svg>
       <div class="dh"><div><b><span class="es">Informe de perfil</span><span class="en">Profile report</span></b>Nº 2026-AS · <span class="es">hoja 1/1</span><span class="en">sheet 1/1</span></div><span class="conf"><span class="es">Clasificado</span><span class="en">Classified</span></span></div>
       <div class="dtop">
-        <div class="print"><img src="img/adrian.jpg" alt="Adrián Sánchez González" width="240" height="285" draggable="false"><small><span class="es">SUJETO</span><span class="en">SUBJECT</span></small></div>
+        <div class="print"><img src="img/adrian.jpg" alt="Adrián Sánchez González" width="420" height="412" draggable="false"><small><span class="es">SUJETO</span><span class="en">SUBJECT</span></small></div>
         <div><p class="dt"><span class="es">Perfil del analista</span><span class="en">Analyst profile</span></p><p class="lvl"><span class="es">Acceso autorizado: <b>Recursos Humanos</b></span><span class="en">Cleared for: <b>HR &amp; recruiters</b></span></p></div>
       </div>
       <ul class="fl">

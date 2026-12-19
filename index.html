@@ -76,8 +76,30 @@ h1 u path{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;str
 .b.dark{background:var(--text);color:var(--bg);border-color:var(--text)}
 .b.ok{border-color:#1fbf75;color:#1fbf75}
 
+/* escenario: muro de proyectos + expediente arrastrable */
+.stage{position:relative;justify-self:end;width:100%;max-width:560px;padding:30px 0}
+.wall{position:absolute;inset:-90px -120px -90px -10px;overflow:hidden;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 78% 72% at 50% 50%,#000 46%,transparent 86%);mask-image:radial-gradient(ellipse 78% 72% at 50% 50%,#000 46%,transparent 86%)}
+.wall-in{position:absolute;inset:-35% -25%;display:flex;gap:16px;justify-content:center;transform:rotate(-14deg)}
+.col{display:flex;flex-direction:column;gap:16px;animation:up 55s linear infinite}
+.col:nth-child(2){animation-direction:reverse;animation-duration:65s;margin-top:-140px}
+.col:nth-child(3){animation-duration:75s;margin-top:-70px}
+.col:nth-child(4){animation-direction:reverse;animation-duration:60s;margin-top:-200px}
+.col img{width:190px;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:9px;border:1px solid var(--line);background:var(--surface);opacity:.9}
+@keyframes up{to{transform:translateY(-50%)}}
+#drag{position:relative;z-index:2;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform}
+#drag.grab{cursor:grabbing;z-index:30}
+.bob{animation:bob 5.5s ease-in-out infinite}
+#drag.grab .bob,#drag.moving .bob{animation-play-state:paused}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-.6deg)}}
+#drag.grab .doc{box-shadow:0 1px 0 rgba(0,0,0,.04),0 50px 80px -30px rgba(0,0,0,.5),0 16px 30px -18px rgba(0,0,0,.3)}
+@media (pointer:fine){#drag{touch-action:none}}
+@media (pointer:coarse){#drag .dh,#drag .folder,#drag .dtop{touch-action:none}}
+.hint{position:absolute;z-index:3;left:-34px;top:-14px;align-items:flex-start;margin:0;font:600 13px 'JetBrains Mono',monospace;color:var(--accent);transform:rotate(-8deg);pointer-events:none;transition:opacity .5s;display:flex;align-items:center;gap:6px}
+.hint svg{width:34px;height:26px}
+.hint svg path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hint.gone{opacity:0}
 /* expediente clasificado */
-.docw{position:relative;padding:34px 10px 10px 18px;max-width:520px;justify-self:end;width:100%}
+.docw{position:relative;padding:34px 10px 10px 18px}
 .folder{position:absolute;inset:22px 0 -6px 0;background:#d8b46a;border-radius:4px 10px 10px 10px;transform:rotate(-4deg);box-shadow:0 30px 60px -30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.06);background-image:linear-gradient(160deg,rgba(255,255,255,.18),transparent 40%)}
 html[data-theme=dark] .folder{background-color:#b9944e}
 .ftab{position:absolute;left:18px;top:-26px;height:30px;padding:0 16px;display:flex;align-items:center;background:#d8b46a;border-radius:8px 8px 0 0;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#5a4518;text-transform:uppercase;white-space:nowrap}
@@ -123,7 +145,8 @@ html[data-theme=dark] .doc{background-color:#f2eee3}
 .stamp small{display:block;font-size:11px;letter-spacing:.22em;font-weight:800}
 .doc.done .stamp{animation:stamp .42s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes stamp{to{opacity:.92;transform:rotate(-14deg) scale(1)}}
-@media (max-width:960px){.hero{grid-template-columns:1fr;gap:48px}.docw{justify-self:start}}
+@media (max-width:960px){.hero{grid-template-columns:1fr;gap:56px}.stage{justify-self:start}.wall{inset:-60px -40px}}
+@media (max-width:480px){.hint{left:0;top:-14px}.col img{width:150px}}
 @media (max-width:480px){.docw{padding-left:12px;margin-left:4px}.folder{transform:rotate(-2deg)}.ftab{left:10px}.doc{padding:22px 16px 16px}.fl li{grid-template-columns:86px minmax(0,1fr)}.print{display:none}.stamp{font-size:16px}}
 
 /* franja de capturas */
@@ -306,7 +329,10 @@ footer{margin-top:120px;border-top:1px solid var(--line);padding:56px 0 28px}
     </div>
   </div>
 
-  <div class="docw rv">
+  <div class="stage rv">
+    <div class="wall" aria-hidden="true"><div class="wall-in" id="wall"></div></div>
+    <p class="hint" id="hint" aria-hidden="true"><span class="es">¡arrástrame!</span><span class="en">drag me!</span><svg viewBox="0 0 34 26"><path d="M3 5 C 13 2, 25 7, 28 20"/><path d="M21 15 L28 21 L32 13"/></svg></p>
+    <div id="drag"><div class="bob"><div class="docw">
     <div class="folder"><span class="ftab">EXP. AS-2026 · <span class="es">Ciberseguridad</span><span class="en">Cybersecurity</span></span></div>
     <article class="doc" id="doc" aria-label="Informe">
       <svg class="clip" viewBox="0 0 22 62" aria-hidden="true"><path d="M7 20 V8 a4 4 0 0 1 8 0 V48 a6 6 0 0 1 -12 0 V14" fill="none" stroke="#8d939c" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -328,6 +354,7 @@ footer{margin-top:120px;border-top:1px solid var(--line);padding:56px 0 28px}
       <div class="df"><span id="dhint"><span class="es">Pasa el ratón o toca las tachaduras</span><span class="en">Hover or tap the redactions</span></span><button type="button" id="reveal"><span class="es">Desclasificar todo</span><span class="en">Declassify all</span></button></div>
       <div class="stamp" aria-hidden="true"><span class="es">Disponible<small>para prácticas</small></span><span class="en">Available<small>for internship</small></span></div>
     </article>
+  </div></div></div>
   </div>
 </header>
 
@@ -490,6 +517,44 @@ $$('#ix a').forEach(function(a){
  a.addEventListener('mouseleave',function(){pv.classList.remove('on')});
 });
 
+/* muro de proyectos detrás del expediente */
+var cols=[[0,3,6,9,1,7],[2,5,8,10,4,0],[7,1,4,0,3,9],[10,6,2,8,5,1]];
+$('#wall').innerHTML=cols.map(function(c){return '<div class="col">'+c.concat(c).map(function(i){return im(all[i%all.length])}).join('')+'</div>'}).join('');
+
+/* expediente arrastrable con muelle */
+(function(){
+ var el=$('#drag'),hint=$('#hint'),x=0,y=0,vx=0,vy=0,r=0,down=false,moved=false,ox=0,oy=0,lx=0,ly=0,lt=0,raf=0,pid=null;
+ window.__dragged=false;
+ function paint(){el.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+r+'deg)'}
+ function spring(){
+  vx+=-x*.055;vy+=-y*.055;vx*=.84;vy*=.84;x+=vx;y+=vy;
+  r+=((Math.max(-14,Math.min(14,vx*.9)))-r)*.2;
+  paint();
+  if(Math.abs(x)+Math.abs(y)+Math.abs(vx)+Math.abs(vy)+Math.abs(r)>.08)raf=requestAnimationFrame(spring);
+  else{x=y=vx=vy=r=0;paint();el.classList.remove('moving');raf=0}
+ }
+ el.addEventListener('pointerdown',function(e){
+  if(e.button!==0||e.target.closest('button'))return;
+  down=true;moved=false;pid=e.pointerId;ox=e.clientX-x;oy=e.clientY-y;lx=e.clientX;ly=e.clientY;lt=performance.now();
+  if(raf){cancelAnimationFrame(raf);raf=0}
+ });
+ addEventListener('pointermove',function(e){
+  if(!down||e.pointerId!==pid)return;
+  var nx=e.clientX-ox,ny=e.clientY-oy;
+  if(!moved){if(Math.abs(nx-x)+Math.abs(ny-y)<6)return;moved=true;el.classList.add('grab','moving');try{el.setPointerCapture(pid)}catch(_){};hint.classList.add('gone')}
+  var t=performance.now(),dt=Math.max(8,t-lt);
+  vx=(e.clientX-lx)/dt*16;vy=(e.clientY-ly)/dt*16;lx=e.clientX;ly=e.clientY;lt=t;
+  x=nx;y=ny;r+=((Math.max(-18,Math.min(18,vx*1.2)))-r)*.35;paint();
+  e.preventDefault();
+ });
+ function up(e){
+  if(!down||(e&&e.pointerId!==pid))return;down=false;
+  if(moved){el.classList.remove('grab');window.__dragged=true;setTimeout(function(){window.__dragged=false},60);if(!reduced)raf=requestAnimationFrame(spring);else{x=y=r=0;paint();el.classList.remove('moving')}}
+ }
+ addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ el.addEventListener('dragstart',function(e){e.preventDefault()});
+})();
+
 /* ---------- expediente clasificado ---------- */
 var doc=$('#doc'),rds=$$('.rd',doc),GL='█▓▒░#%&@$01ABCDEF<>/\\';
 function scramble(el){
@@ -502,7 +567,7 @@ function prog(){var k=rds.filter(function(r){return r.classList.contains('on')})
 function open(r){if(r.classList.contains('on'))return;r.classList.add('on');scramble(r);prog()}
 rds.forEach(function(r){
  r.addEventListener('mouseenter',function(){open(r)});
- r.addEventListener('click',function(){open(r)});
+ r.addEventListener('click',function(){if(!window.__dragged)open(r)});
  r.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(r)}});
 });
 $('#reveal').addEventListener('click',function(){rds.forEach(function(r,i){setTimeout(function(){open(r)},reduced?0:i*140)})});

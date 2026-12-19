@@ -57,7 +57,7 @@ html.js .rv.in{opacity:1;transform:none}
 @media (max-width:520px){.pill{display:none}}
 
 /* portada */
-.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:56px;align-items:center;max-width:1200px;margin:0 auto;padding:clamp(48px,9vh,96px) 28px 64px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:center;max-width:1200px;margin:0 auto;padding:clamp(48px,9vh,96px) 28px 64px}
 .avail{display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:500;color:var(--muted);margin:0 0 26px;background:var(--surface)}
 .avail::before{content:"";width:8px;height:8px;border-radius:50%;background:#1fbf75;box-shadow:0 0 0 4px rgba(31,191,117,.16)}
 .hi{font-size:clamp(18px,1.8vw,22px);color:var(--muted);margin:0 0 10px;font-weight:500}
@@ -76,30 +76,55 @@ h1 u path{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;str
 .b.dark{background:var(--text);color:var(--bg);border-color:var(--text)}
 .b.ok{border-color:#1fbf75;color:#1fbf75}
 
-/* informe tachado */
-.docw{position:relative;padding:18px 0}
-.doc{position:relative;background:#fffdf7;color:#1b1a17;border-radius:6px;padding:26px 28px 22px;transform:rotate(1.6deg);box-shadow:0 1px 0 rgba(0,0,0,.04),0 30px 60px -28px rgba(0,0,0,.35),0 12px 24px -16px rgba(0,0,0,.2);font-family:'JetBrains Mono',ui-monospace,monospace;background-image:repeating-linear-gradient(transparent 0 31px,rgba(27,26,23,.05) 31px 32px)}
-html[data-theme=dark] .doc{background-color:#f1ede2}
-.doc::before{content:"";position:absolute;left:50%;top:-14px;width:96px;height:28px;margin-left:-48px;background:rgba(200,190,160,.55);transform:rotate(-3deg);border-radius:2px}
-.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #1b1a17;padding-bottom:12px;margin-bottom:16px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+/* expediente clasificado */
+.docw{position:relative;padding:34px 10px 10px 18px;max-width:520px;justify-self:end;width:100%}
+.folder{position:absolute;inset:22px 0 -6px 0;background:#d8b46a;border-radius:4px 10px 10px 10px;transform:rotate(-4deg);box-shadow:0 30px 60px -30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.06);background-image:linear-gradient(160deg,rgba(255,255,255,.18),transparent 40%)}
+html[data-theme=dark] .folder{background-color:#b9944e}
+.ftab{position:absolute;left:18px;top:-26px;height:30px;padding:0 16px;display:flex;align-items:center;background:#d8b46a;border-radius:8px 8px 0 0;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#5a4518;text-transform:uppercase;white-space:nowrap}
+html[data-theme=dark] .ftab{background:#b9944e;color:#3e2f0f}
+.doc{position:relative;background:#fffdf6;color:#1b1a17;border-radius:4px;padding:24px 26px 20px;transform:rotate(1.4deg);box-shadow:0 1px 0 rgba(0,0,0,.04),0 24px 50px -24px rgba(0,0,0,.4),0 8px 18px -12px rgba(0,0,0,.2);font-family:'JetBrains Mono',ui-monospace,monospace;background-image:repeating-linear-gradient(transparent 0 31px,rgba(27,26,23,.045) 31px 32px)}
+html[data-theme=dark] .doc{background-color:#f2eee3}
+.doc.shake{animation:shk .45s}
+@keyframes shk{0%,100%{transform:rotate(1.4deg)}25%{transform:rotate(.4deg) translateY(2px)}60%{transform:rotate(2deg) translateY(-1px)}}
+.clip{position:absolute;right:70px;top:-24px;width:22px;height:62px;z-index:2}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #1b1a17;padding-bottom:12px;margin-bottom:14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 .dh b{display:block;font-size:10px;color:#6b675e;font-weight:500;margin-bottom:3px}
-.conf{border:2px solid #c2261d;color:#c2261d;padding:3px 8px;font-weight:700;letter-spacing:.16em;transform:rotate(-4deg)}
-.dt{font:800 22px Inter,sans-serif;letter-spacing:-.03em;margin:0 0 14px}
-.fl{list-style:none;margin:0;padding:0}
-.fl li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:7px 0;font-size:13px;border-bottom:1px dashed rgba(27,26,23,.14)}
-.fl li>span:first-child{color:#6b675e;text-transform:uppercase;letter-spacing:.08em;font-size:11px;padding-top:2px}
-.rd{position:relative;cursor:pointer;color:#1b1a17;font-weight:500}
-.rd::after{content:"";position:absolute;inset:-1px -3px;background:#141310;border-radius:2px;transform-origin:right center;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.conf{position:relative;border:2.5px solid #c2261d;color:#c2261d;padding:4px 10px;font:800 13px Inter,sans-serif;letter-spacing:.14em;transform:rotate(-6deg);white-space:nowrap;transition:color .3s,border-color .3s}
+.conf::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:3px;background:#1b1a17;transform:scaleX(0);transform-origin:left;transition:transform .35s .1s}
+.doc.done .conf{color:#9b958a;border-color:#9b958a}
+.doc.done .conf::after{transform:scaleX(1)}
+.dtop{display:flex;gap:16px;align-items:center;margin:0 0 10px}
+.print{flex:none;width:64px;height:76px;border:1.5px dashed rgba(27,26,23,.35);border-radius:6px;display:grid;place-items:center;position:relative}
+.print svg{width:44px;height:54px}
+.print svg path,.print svg ellipse{fill:none;stroke:#1b1a17;stroke-width:1.3;stroke-linecap:round;opacity:.75}
+.print small{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:8.5px;letter-spacing:.16em;color:#6b675e}
+.dt{font:800 23px Inter,sans-serif;letter-spacing:-.03em;margin:0 0 4px}
+.lvl{margin:0;font-size:11px;color:#6b675e;letter-spacing:.06em}
+.lvl b{color:#c2261d}
+.fl{list-style:none;margin:8px 0 0;padding:0}
+.fl li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:7px 0;font-size:13px;border-bottom:1px dashed rgba(27,26,23,.14)}
+.fl li>span:first-child{color:#6b675e;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;padding-top:2px}
+.rd{position:relative;cursor:pointer;color:#1b1a17;font-weight:500;justify-self:start}
+.rd::after{content:"";position:absolute;inset:-2px -4px;background:#141310;border-radius:2px;transform-origin:right center;transition:transform .5s cubic-bezier(.7,0,.2,1);background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.16) 50%,transparent 70%);background-size:250% 100%;animation:shim 2.6s ease-in-out infinite}
+.fl li:nth-child(2) .rd::after{animation-delay:.2s}.fl li:nth-child(3) .rd::after{animation-delay:.4s}.fl li:nth-child(4) .rd::after{animation-delay:.6s}.fl li:nth-child(5) .rd::after{animation-delay:.8s}.fl li:nth-child(6) .rd::after{animation-delay:1s}.fl li:nth-child(7) .rd::after{animation-delay:1.2s}
+@keyframes shim{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}
 .rd.on::after{transform:scaleX(0)}
-.df{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;font-size:11px;color:#6b675e}
-.df button{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#1b1a17;background:none;border:1.5px solid #1b1a17;border-radius:4px;padding:6px 10px;cursor:pointer}
-.df button:hover{background:#1b1a17;color:#fffdf7}
-.stamp{position:absolute;right:-6px;bottom:44px;padding:8px 14px;border:3px solid #1a8a55;color:#1a8a55;font:800 15px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;transform:rotate(-12deg) scale(2.2);opacity:0;pointer-events:none;mix-blend-mode:multiply;text-align:center;line-height:1.15}
-.stamp small{display:block;font-size:10px;letter-spacing:.2em}
-.doc.done .stamp{animation:stamp .45s cubic-bezier(.2,1.4,.4,1) forwards}
-@keyframes stamp{to{opacity:.92;transform:rotate(-12deg) scale(1)}}
-@media (max-width:960px){.hero{grid-template-columns:1fr;gap:40px}.docw{max-width:520px}}
-@media (max-width:480px){.doc{padding:22px 18px 18px}.fl li{grid-template-columns:92px minmax(0,1fr)}}
+.rd:hover::after{background-color:#2a2720}
+.prog{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b675e}
+.prog i{flex:1;height:6px;border-radius:99px;background:rgba(27,26,23,.1);overflow:hidden}
+.prog i b{display:block;height:100%;width:0;background:#c2261d;border-radius:99px;transition:width .4s,background .4s}
+.doc.done .prog i b{background:#1a8a55}
+.prog span b{color:#1b1a17}
+.df{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:11px;color:#6b675e}
+.df button{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#fffdf6;background:#c2261d;border:0;border-radius:4px;padding:8px 12px;cursor:pointer;transition:background .2s,transform .2s}
+.df button:hover{background:#9d1d15;transform:translateY(-1px)}
+.doc.done .df button{background:#1b1a17}
+.stamp{position:absolute;right:-4px;top:46%;padding:10px 16px;border:4px double #1a8a55;color:#1a8a55;font:900 20px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:8px;transform:rotate(-14deg) scale(2.4);opacity:0;pointer-events:none;mix-blend-mode:multiply;text-align:center;line-height:1.1;background:rgba(26,138,85,.04)}
+.stamp small{display:block;font-size:11px;letter-spacing:.22em;font-weight:800}
+.doc.done .stamp{animation:stamp .42s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes stamp{to{opacity:.92;transform:rotate(-14deg) scale(1)}}
+@media (max-width:960px){.hero{grid-template-columns:1fr;gap:48px}.docw{justify-self:start}}
+@media (max-width:480px){.docw{padding-left:12px;margin-left:4px}.folder{transform:rotate(-2deg)}.ftab{left:10px}.doc{padding:22px 16px 16px}.fl li{grid-template-columns:86px minmax(0,1fr)}.print{display:none}.stamp{font-size:16px}}
 
 /* franja de capturas */
 .reel{overflow:hidden;padding:8px 0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -282,18 +307,25 @@ footer{margin-top:120px;border-top:1px solid var(--line);padding:56px 0 28px}
   </div>
 
   <div class="docw rv">
+    <div class="folder"><span class="ftab">EXP. AS-2026 · <span class="es">Ciberseguridad</span><span class="en">Cybersecurity</span></span></div>
     <article class="doc" id="doc" aria-label="Informe">
-      <div class="dh"><div><b><span class="es">Informe</span><span class="en">Report</span></b>Nº 2026-AS</div><span class="conf"><span class="es">Confidencial</span><span class="en">Confidential</span></span></div>
-      <p class="dt"><span class="es">Perfil del analista</span><span class="en">Analyst profile</span></p>
+      <svg class="clip" viewBox="0 0 22 62" aria-hidden="true"><path d="M7 20 V8 a4 4 0 0 1 8 0 V48 a6 6 0 0 1 -12 0 V14" fill="none" stroke="#8d939c" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div class="dh"><div><b><span class="es">Informe de perfil</span><span class="en">Profile report</span></b>Nº 2026-AS · <span class="es">hoja 1/1</span><span class="en">sheet 1/1</span></div><span class="conf"><span class="es">Clasificado</span><span class="en">Classified</span></span></div>
+      <div class="dtop">
+        <div class="print" aria-hidden="true"><svg viewBox="0 0 44 54"><ellipse cx="22" cy="28" rx="4" ry="6"/><path d="M14 30c0-6 3.5-11 8-11s8 5 8 11"/><path d="M10 34c-1-10 4-18 12-18s13 8 12 18"/><path d="M7 30c0-12 6-20 15-20s15 8 15 20"/><path d="M5 24c2-10 8-16 17-16s15 6 17 16"/><path d="M18 46c-3-4-4-9-4-14"/><path d="M26 47c2-4 3-9 3-15"/><path d="M22 50v-14"/><path d="M12 43c-2-3-3-7-3-11"/><path d="M32 43c2-3 3-7 3-12"/><path d="M9 7c4-3 8-4 13-4s9 1 13 4"/></svg><small><span class="es">HUELLA</span><span class="en">PRINT</span></small></div>
+        <div><p class="dt"><span class="es">Perfil del analista</span><span class="en">Analyst profile</span></p><p class="lvl"><span class="es">Acceso autorizado: <b>Recursos Humanos</b></span><span class="en">Cleared for: <b>HR &amp; recruiters</b></span></p></div>
+      </div>
       <ul class="fl">
         <li><span><span class="es">Nombre</span><span class="en">Name</span></span><span class="rd" tabindex="0">Adrián Sánchez González</span></li>
         <li><span><span class="es">Formación</span><span class="en">Education</span></span><span class="rd" tabindex="0"><span class="es">Ing. Informática · UVa</span><span class="en">Computer Eng. · UVa</span></span></li>
-        <li><span><span class="es">Especialidad</span><span class="en">Focus</span></span><span class="rd" tabindex="0"><span class="es">Forense · OSINT · Ofensivo · Riesgos híbridos</span><span class="en">Forensics · OSINT · Offensive · Hybrid threats</span></span></li>
+        <li><span><span class="es">Especialidad</span><span class="en">Focus</span></span><span class="rd" tabindex="0"><span class="es">Forense · OSINT · Ofensivo</span><span class="en">Forensics · OSINT · Offensive</span></span></li>
+        <li><span><span class="es">Interés</span><span class="en">Interest</span></span><span class="rd" tabindex="0"><span class="es">Riesgos híbridos · Ciberinteligencia</span><span class="en">Hybrid threats · Cyber intel</span></span></li>
         <li><span><span class="es">Colabora</span><span class="en">Volunteers</span></span><span class="rd" tabindex="0"><span class="es">INCIBE, como cibercooperante</span><span class="en">INCIBE, cyber-volunteer</span></span></li>
         <li><span><span class="es">Entrena en</span><span class="en">Trains on</span></span><span class="rd" tabindex="0">Hack The Box</span></li>
         <li><span><span class="es">Estado</span><span class="en">Status</span></span><span class="rd" tabindex="0"><span class="es">Busca prácticas</span><span class="en">Looking for an internship</span></span></li>
       </ul>
-      <div class="df"><span id="dhint"><span class="es">Pasa el ratón por las tachaduras</span><span class="en">Hover over the redactions</span></span><button type="button" id="reveal"><span class="es">Desclasificar</span><span class="en">Declassify</span></button></div>
+      <div class="prog"><span><span class="es">Desclasificado</span><span class="en">Declassified</span> <b id="pc">0</b>/7</span><i><b id="pbar"></b></i></div>
+      <div class="df"><span id="dhint"><span class="es">Pasa el ratón o toca las tachaduras</span><span class="en">Hover or tap the redactions</span></span><button type="button" id="reveal"><span class="es">Desclasificar todo</span><span class="en">Declassify all</span></button></div>
       <div class="stamp" aria-hidden="true"><span class="es">Disponible<small>para prácticas</small></span><span class="en">Available<small>for internship</small></span></div>
     </article>
   </div>
@@ -305,7 +337,7 @@ footer{margin-top:120px;border-top:1px solid var(--line);padding:56px 0 28px}
   <div class="head rv"><div><h2><span class="es">Trayectoria</span><span class="en">Background</span></h2>
   <p><span class="es">Dónde aprendo y dónde lo pongo en práctica.</span><span class="en">Where I learn and where I put it into practice.</span></p></div><span class="cnt">(04)</span></div>
   <ol class="tl rv">
-    <li><span class="when"><span class="es">En curso</span><span class="en">Ongoing</span></span><div><h3><span class="es">Grado en Ingeniería Informática · Universidad de Valladolid</span><span class="en">BSc Computer Engineering · University of Valladolid</span></h3><p><span class="es">Campus de Segovia. Las asignaturas que más uso en mis proyectos:</span><span class="en">Segovia campus. The subjects I use most in my projects:</span></p><div class="chips"><span><span class="es">Informática Forense</span><span class="en">Digital Forensics</span></span><span><span class="es">Protocolos y Comunicaciones Seguras</span><span class="en">Secure Protocols</span></span><span><span class="es">Sistemas Distribuidos</span><span class="en">Distributed Systems</span></span><span><span class="es">Tecnologías Web</span><span class="en">Web Technologies</span></span><span><span class="es">Gestión de Proyectos TI</span><span class="en">IT Project Management</span></span></div></div></li>
+    <li><span class="when"><span class="es">En curso</span><span class="en">Ongoing</span></span><div><h3><span class="es">Grado en Ingeniería Informática · Universidad de Valladolid</span><span class="en">BSc Computer Engineering · University of Valladolid</span></h3><p><span class="es">Campus de Segovia. Entre otras cosas, hemos visto:</span><span class="en">Segovia campus. Among other things, we've covered:</span></p><div class="chips"><span><span class="es">Seguridad Informática</span><span class="en">Computer Security</span></span><span><span class="es">Informática Forense</span><span class="en">Digital Forensics</span></span><span><span class="es">Protocolos y Comunicaciones Seguras</span><span class="en">Secure Protocols</span></span><span><span class="es">Sistemas Operativos</span><span class="en">Operating Systems</span></span><span><span class="es">Bases de Datos</span><span class="en">Databases</span></span><span><span class="es">Plataformas Software Empresariales</span><span class="en">Enterprise Software Platforms</span></span><span><span class="es">Sistemas Distribuidos</span><span class="en">Distributed Systems</span></span><span><span class="es">Tecnologías Web</span><span class="en">Web Technologies</span></span><span><span class="es">Gestión de Proyectos TI</span><span class="en">IT Project Management</span></span><span><span class="es">y más</span><span class="en">and more</span></span></div></div></li>
     <li><span class="when"><span class="es">Voluntariado</span><span class="en">Volunteering</span></span><div><h3><span class="es">Cibercooperante · INCIBE</span><span class="en">Cyber-volunteer · INCIBE</span></h3><p><span class="es">Doy charlas y hago concienciación en ciberseguridad. Contar las cosas claras también es parte del trabajo.</span><span class="en">I give talks and run awareness sessions. Explaining things clearly is part of the job too.</span></p><div class="chips"><span><span class="es">Charlas</span><span class="en">Talks</span></span><span><span class="es">Concienciación</span><span class="en">Awareness</span></span><span><span class="es">Divulgación</span><span class="en">Outreach</span></span></div></div></li>
     <li><span class="when">Hackathon</span><div><h3><a href="talent4cyber/"><span class="es">Talent4Cyber · Mando Conjunto del Ciberespacio ↗</span><span class="en">Talent4Cyber · Spanish Joint Cyberspace Command ↗</span></a></h3><p><span class="es">Participación en equipo en el hackathon universitario de ataque y defensa, con retos de criptografía y análisis forense.</span><span class="en">Team participation in the university attack-and-defence hackathon, with cryptography and forensics challenges.</span></p><div class="chips"><span><span class="es">Criptografía</span><span class="en">Cryptography</span></span><span><span class="es">Forense</span><span class="en">Forensics</span></span><span><span class="es">Trabajo en equipo</span><span class="en">Teamwork</span></span></div></div></li>
     <li><span class="when"><span class="es">Práctica continua</span><span class="en">Ongoing practice</span></span><div><h3>Hack The Box</h3><p><span class="es">Donde practico lo que aprendo: forense, análisis de tráfico y el lado ofensivo, para entender cómo piensa quien ataca.</span><span class="en">Where I practise what I learn: forensics, traffic analysis and the offensive side, to understand how attackers think.</span></p><div class="chips"><span>Sherlocks</span><span><span class="es">Forense de red</span><span class="en">Network forensics</span></span><span><span class="es">Ofensivo</span><span class="en">Offensive</span></span></div></div></li>
@@ -458,16 +490,22 @@ $$('#ix a').forEach(function(a){
  a.addEventListener('mouseleave',function(){pv.classList.remove('on')});
 });
 
-/* ---------- informe tachado ---------- */
-var doc=$('#doc'),rds=$$('.rd',doc);
-function check(){if(rds.every(function(r){return r.classList.contains('on')})&&!doc.classList.contains('done')){doc.classList.add('done');$('#dhint').innerHTML=L('Expediente desclasificado','Report declassified')}}
-function open(r){r.classList.add('on');check()}
+/* ---------- expediente clasificado ---------- */
+var doc=$('#doc'),rds=$$('.rd',doc),GL='█▓▒░#%&@$01ABCDEF<>/\\';
+function scramble(el){
+ var t=el.querySelector('.'+lang())||el;if(reduced||t.children.length)return;
+ var fin=t.textContent,n=0,steps=16;
+ (function f(){n++;t.textContent=fin.split('').map(function(c,i){return c===' '||i<fin.length*n/steps?c:GL[Math.random()*GL.length|0]}).join('');if(n<steps)setTimeout(f,32);else t.textContent=fin})();
+}
+function prog(){var k=rds.filter(function(r){return r.classList.contains('on')}).length;$('#pc').textContent=k;$('#pbar').style.width=(k/rds.length*100)+'%';
+ if(k===rds.length&&!doc.classList.contains('done')){setTimeout(function(){doc.classList.add('done','shake');$('#dhint').innerHTML=L('Expediente desclasificado ✓','Report declassified ✓')},380)}}
+function open(r){if(r.classList.contains('on'))return;r.classList.add('on');scramble(r);prog()}
 rds.forEach(function(r){
  r.addEventListener('mouseenter',function(){open(r)});
  r.addEventListener('click',function(){open(r)});
  r.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(r)}});
 });
-$('#reveal').addEventListener('click',function(){rds.forEach(function(r,i){setTimeout(function(){open(r)},reduced?0:i*110)})});
+$('#reveal').addEventListener('click',function(){rds.forEach(function(r,i){setTimeout(function(){open(r)},reduced?0:i*140)})});
 
 /* ---------- habilidades ---------- */
 var T1=['Autopsy','Wireshark','PhotoRec','SQLite','OpenSSL','ilspycmd','Hack The Box','Tor','Tails'];

@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["tails-privacidad"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#sistema\">Qué es</a>": "<a class=\"l\" href=\"#sistema\">What it is</a>",
 "<a class=\"l\" href=\"#limites\">Límites</a>": "<a class=\"l\" href=\"#limites\">Limits</a>",
 "<a class=\"l\" href=\"#criterio\">Criterio</a>": "<a class=\"l\" href=\"#criterio\">Judgement</a>",

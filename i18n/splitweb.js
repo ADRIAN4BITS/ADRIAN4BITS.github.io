@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["splitweb"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#demo\">Demo</a>": "<a class=\"l\" href=\"#demo\">Demo</a>",
 "<a class=\"l\" href=\"#arquitectura\">Arquitectura</a>": "<a class=\"l\" href=\"#arquitectura\">Architecture</a>",
 "<a class=\"l\" href=\"#datos\">Datos</a>": "<a class=\"l\" href=\"#datos\">Data</a>",

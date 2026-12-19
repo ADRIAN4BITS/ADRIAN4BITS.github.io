@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["checkin-viajeros"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#flujo\">Validación</a>": "<a class=\"l\" href=\"#flujo\">Validation</a>",
 "<a class=\"l\" href=\"#plazos\">Plazos</a>": "<a class=\"l\" href=\"#plazos\">Deadlines</a>",
 "<a class=\"l\" href=\"#arq\">Arquitectura</a>": "<a class=\"l\" href=\"#arq\">Architecture</a>",

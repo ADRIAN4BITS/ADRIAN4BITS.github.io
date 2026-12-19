@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["gestion-proyectos"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#metodo\">Método</a>": "<a class=\"l\" href=\"#metodo\">Method</a>",
 "<a class=\"l\" href=\"#pert\">Calculadora PERT</a>": "<a class=\"l\" href=\"#pert\">PERT calculator</a>",
 "<a class=\"l\" href=\"#cpm\">Camino crítico</a>": "<a class=\"l\" href=\"#cpm\">Critical path</a>",

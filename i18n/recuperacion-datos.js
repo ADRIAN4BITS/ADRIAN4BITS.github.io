@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["recuperacion-datos"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#disco\">El disco</a>": "<a class=\"l\" href=\"#disco\">The disk</a>",
 "<a class=\"l\" href=\"#pistas\">Diagnóstico</a>": "<a class=\"l\" href=\"#pistas\">Diagnosis</a>",
 "<a class=\"l\" href=\"#firmas\">Firmas</a>": "<a class=\"l\" href=\"#firmas\">Signatures</a>",

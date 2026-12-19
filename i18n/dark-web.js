@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["dark-web"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#capas\">Capas</a>": "<a class=\"l\" href=\"#capas\">Layers</a>",
 "<a class=\"l\" href=\"#mitos\">Mitos</a>": "<a class=\"l\" href=\"#mitos\">Myths</a>",
 "<a class=\"l\" href=\"#tor\">Tor</a>": "<a class=\"l\" href=\"#tor\">Tor</a>",

@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["informant"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#explorador\">Explorador</a>": "<a class=\"l\" href=\"#explorador\">Explorer</a>",
 "<a class=\"l\" href=\"#metodo\">Método</a>": "<a class=\"l\" href=\"#metodo\">Method</a>",
 "<a class=\"l\" href=\"#tiempo\">Horas</a>": "<a class=\"l\" href=\"#tiempo\">Times</a>",

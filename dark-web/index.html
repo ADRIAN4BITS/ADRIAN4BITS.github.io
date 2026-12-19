@@ -2,11 +2,11 @@
 <html lang="es" data-page="dark-web">
 <head>
 <meta charset="utf-8">
-<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme")==="light"?"light":"dark")}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La dark web, explicada sin leyendas urbanas · Adrián Sánchez González</title>
 <meta name="description" content="Divulgación sobre la dark web: capas de internet, mitos, cómo funciona Tor, usos legítimos e ilícitos y breve historia. Sin direcciones ni guías de acceso.">
-<meta name="theme-color" content="#05080d">
+<meta name="theme-color" content="#0d0e12">
 <meta property="og:title" content="La dark web, explicada sin leyendas urbanas">
 <meta property="og:description" content="Divulgación sobre la dark web: capas de internet, mitos, cómo funciona Tor, usos legítimos e ilícitos y breve historia. Sin direcciones ni guías de acceso.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Crect x='14' y='14' width='36' height='36' rx='8' fill='none' stroke='%23e879f9' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23e879f9'/%3E%3C/svg%3E">
@@ -160,7 +160,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="glow" aria-hidden="true"></div>
 <nav class="nav" id="nav" aria-label="Principal">
-  <a class="back mono" href="../">← <b>adrian</b>.sec</a>
+  <a class="back mono" href="../">← <b>Adrián Sánchez</b></a>
   <ul><li><a class="l" href="#capas">Capas</a></li><li><a class="l" href="#mitos">Mitos</a></li><li><a class="l" href="#tor">Tor</a></li><li><a class="l" href="#usos">Usos</a></li><li><a class="l" href="#redes">Redes</a></li><li><a class="l" href="#historia">Historia</a></li></ul>
 </nav>
 

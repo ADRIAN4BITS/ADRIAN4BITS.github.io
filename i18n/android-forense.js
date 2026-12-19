@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["android-forense"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#acceso\">Acceso</a>": "<a class=\"l\" href=\"#acceso\">Access</a>",
 "<a class=\"l\" href=\"#artefactos\">Artefactos</a>": "<a class=\"l\" href=\"#artefactos\">Artefacts</a>",
 "<a class=\"l\" href=\"#fechas\">Fechas</a>": "<a class=\"l\" href=\"#fechas\">Dates</a>",

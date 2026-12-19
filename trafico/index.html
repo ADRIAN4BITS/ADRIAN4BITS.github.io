@@ -2,11 +2,11 @@
 <html lang="es" data-page="trafico">
 <head>
 <meta charset="utf-8">
-<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme")==="light"?"light":"dark")}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestión del tráfico urbano: sistema distribuido · Adrián Sánchez González</title>
 <meta name="description" content="Trabajo de Sistemas Distribuidos: sensores, agregadores por zona y servicio central (UDP, RMI, concurrencia, Dijkstra). Simulación interactiva y decisiones de diseño.">
-<meta name="theme-color" content="#05080d">
+<meta name="theme-color" content="#0d0e12">
 <meta property="og:title" content="Gestión del tráfico urbano: un sistema distribuido que puedes simular">
 <meta property="og:description" content="Provoca un atasco y mira cómo viaja el evento desde el sensor hasta la ruta recomendada.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Ccircle cx='32' cy='15' r='7' fill='%23ff6b81'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffb454'/%3E%3Ccircle cx='32' cy='49' r='7' fill='%233ddc97'/%3E%3C/svg%3E">
@@ -191,7 +191,7 @@ footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 <div id="glow" aria-hidden="true"></div>
 
 <nav class="nav" id="nav" aria-label="Principal">
-  <a class="back mono" href="../">← <b>adrian</b>.sec</a>
+  <a class="back mono" href="../">← <b>Adrián Sánchez</b></a>
   <ul>
     <li><a class="l" href="#sim">Simulación</a></li>
     <li><a class="l" href="#arquitectura">Arquitectura</a></li>

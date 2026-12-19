@@ -1,24 +1,65 @@
-/* Tema claro/oscuro y controles de la barra (compartido por todas las páginas) */
-:root{--fg:255,255,255;--bgrgb:5,8,13}
-html[data-theme=light]{
+/* Estilo común de todas las páginas: tema claro/oscuro, controles de la barra y limpieza visual */
+:root{--fg:255,255,255;--bgrgb:13,14,18}
+
+/* ---------- Paleta común (gana a los colores propios de cada subpágina) ---------- */
+html[data-page][data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0d0e12;--bgrgb:13,14,18;--fg:255,255,255;
+  --surface:#15161b;--line:#26272e;--text:#ececef;--muted:#9b9da6;--ink:#0d0e12;
+  --accent:#8ea2ff;--termbg:#111217;--solid:#15161b
+}
+html[data-page][data-theme=light]{
   color-scheme:light;
-  --bg:#f4f6fa;--bgrgb:244,246,250;--fg:15,23,42;
-  --surface:rgba(255,255,255,.72);--line:rgba(15,23,42,.14);--text:#0e1a2b;--muted:#47586e;--ink:#fff;
+  --bg:#fafaf8;--bgrgb:250,250,248;--fg:12,12,14;
+  --surface:#ffffff;--line:#e5e5e1;--text:#0c0c0e;--muted:#5b5d64;--ink:#ffffff;
+  --accent:#2f55ff;
   --ok:#0a8a5a;--warn:#a85f00;--bad:#c9243c;--ix:#1d5fc0;--vio:#6a46cf;
   --atk:#c9243c;--crit:#c9243c;--blue:#1d5fc0;--red:#c9243c;--pos:#0a8a5a;--neg:#c9243c;
   --l0:#0a8a5a;--l1:#a85f00;--l2:#c9243c;--rc:#c9243c;--okc:#0a8a5a;--errc:#c9243c;
-  --solid:#ffffff;--codebg:rgba(15,23,42,.06);--termbg:rgba(255,255,255,.9)
+  --solid:#ffffff;--codebg:rgba(12,12,14,.05);--termbg:#ffffff
 }
-html[data-theme=light] #net,html[data-theme=light] #bg{opacity:.45}
-html[data-theme=light] .card,html[data-theme=light] .pnl,html[data-theme=light] .panel{box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 28px -16px rgba(15,23,42,.18)}
-html[data-theme=light] body::before{opacity:.7}
+html[data-page] body{background:var(--bg);color:var(--text)}
 
+/* ---------- Controles de la barra (tema e idioma) ---------- */
 .nav ul{min-width:0}
 .sitectl{display:flex;align-items:center;gap:8px;flex:none;margin-left:4px}
 .sitectl button{font:600 13px Inter,system-ui,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);cursor:pointer;line-height:1;transition:color .2s,border-color .2s,background .2s}
-.sitectl button:hover{color:var(--text);border-color:var(--accent)}
-.sthm{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;border-radius:10px;padding:0}
-.slang{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
-.slang button{border:0!important;border-radius:0;padding:0 10px;height:32px;background:transparent!important;letter-spacing:.04em}
-.slang button[aria-pressed=true]{color:var(--ink,#04120b)!important;background:var(--accent)!important}
-@media (max-width:520px){.sitectl{gap:6px}.sthm{width:32px;height:32px}.slang button{padding:0 8px;height:30px}.nav{gap:8px!important;padding-left:14px!important;padding-right:14px!important}}
+.sitectl button:hover{color:var(--text);border-color:var(--text)}
+.sthm{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;border-radius:999px;padding:0}
+.slang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface);padding:2px}
+.slang button{border:0!important;border-radius:999px;padding:0 10px;height:28px;background:transparent!important;letter-spacing:.04em}
+.slang button[aria-pressed=true]{color:var(--text)!important;background:rgba(var(--fg),.08)!important}
+@media (max-width:520px){.sitectl{gap:6px}.sthm{width:32px;height:32px}.slang button{padding:0 8px;height:26px}.nav{gap:8px!important;padding-left:14px!important;padding-right:14px!important}}
+
+/* ---------- Subpáginas: fuera efectos de neón, partículas y degradados ---------- */
+html[data-page]:not([data-page=index]) #bg,
+html[data-page]:not([data-page=index]) #flow,
+html[data-page]:not([data-page=index]) #net,
+html[data-page]:not([data-page=index]) #glow{display:none!important}
+html[data-page]:not([data-page=index]) body::before{display:none!important}
+html[data-page]:not([data-page=index]) #bar{height:2px;box-shadow:none;background:var(--text)}
+html[data-page]:not([data-page=index]) .nav{background:rgba(var(--bgrgb),.82);border-bottom:1px solid var(--line)}
+html[data-page]:not([data-page=index]) .nav .back{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+html[data-page]:not([data-page=index]) .nav .back b{color:var(--text)}
+html[data-page]:not([data-page=index]) .nav a.l:hover{background:rgba(var(--fg),.06)}
+html[data-page]:not([data-page=index]) h1{letter-spacing:-.04em}
+html[data-page]:not([data-page=index]) h1 em,
+html[data-page]:not([data-page=index]) h2 em{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--accent);font-style:normal}
+html[data-page]:not([data-page=index]) .eyebrow{color:var(--muted);letter-spacing:.12em;font-weight:500;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px}
+html[data-page]:not([data-page=index]) .eyebrow::before{content:none}
+html[data-page]:not([data-page=index]) .pills span{background:transparent;border-color:var(--line);color:var(--muted)}
+html[data-page]:not([data-page=index]) .btn.pri{background:var(--text)!important;border-color:var(--text)!important;color:var(--bg)!important}
+html[data-page]:not([data-page=index]) .btn,
+html[data-page]:not([data-page=index]) .btn:hover,
+html[data-page]:not([data-page=index]) .card:hover,
+html[data-page]:not([data-page=index]) .term,
+html[data-page]:not([data-page=index]) .final{box-shadow:none!important}
+html[data-page]:not([data-page=index]) .btn:hover{border-color:var(--text)!important}
+html[data-page]:not([data-page=index]) .final::before{display:none}
+html[data-page]:not([data-page=index]) .final{background:var(--surface)!important;border-color:var(--line)!important}
+html[data-page]:not([data-page=index]) .card::before{display:none}
+html[data-page][data-theme=light]:not([data-page=index]) .card,
+html[data-page][data-theme=light]:not([data-page=index]) .pnl,
+html[data-page][data-theme=light]:not([data-page=index]) .panel{box-shadow:0 1px 2px rgba(12,12,14,.04)}
+html[data-page]:not([data-page=index]) ::selection{background:var(--accent);color:#fff}
+html[data-page]:not([data-page=index]) footer{border-top:1px solid var(--line)}

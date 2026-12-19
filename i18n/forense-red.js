@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["forense-red"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#metodologia\">Metodología</a>": "<a class=\"l\" href=\"#metodologia\">Methodology</a>",
 "<a class=\"l\" href=\"#rigor\">Rigor</a>": "<a class=\"l\" href=\"#rigor\">Rigour</a>",
 "<a class=\"l\" href=\"#habilidades\">Habilidades</a>": "<a class=\"l\" href=\"#habilidades\">Skills</a>",

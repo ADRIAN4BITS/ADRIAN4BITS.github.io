@@ -40,7 +40,7 @@
   function theme() { return H.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
   function applyThemeMeta() {
     var m = D.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', theme() === 'light' ? '#f4f6fa' : '#05080d');
+    if (m) m.setAttribute('content', theme() === 'light' ? '#fafaf8' : '#0d0e12');
   }
   function setTheme(t) {
     H.setAttribute('data-theme', t);

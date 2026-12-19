@@ -1,5 +1,5 @@
 (window.I18N=window.I18N||{})["talent4cyber"]={
-"← <b>adrian</b>.sec": "← <b>adrian</b>.sec",
+"← <b>Adrián Sánchez</b>": "← <b>Adrián Sánchez</b>",
 "<a class=\"l\" href=\"#evento\">El evento</a>": "<a class=\"l\" href=\"#evento\">The event</a>",
 "<a class=\"l\" href=\"#fases\">Ataque y defensa</a>": "<a class=\"l\" href=\"#fases\">Attack and defence</a>",
 "<a class=\"l\" href=\"#retos\">Retos</a>": "<a class=\"l\" href=\"#retos\">Challenges</a>",

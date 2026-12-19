@@ -5,7 +5,7 @@
 <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("lang");if(l!=="es"&&l!=="en")l=/^es/i.test(navigator.language||"es")?"es":"en";document.documentElement.setAttribute("lang",l);document.documentElement.classList.add("js")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adrián Sánchez González · Ciberseguridad</title>
-<meta name="description" content="Adrián Sánchez González, estudiante de Ingeniería Informática (UVa) y cibercooperante de INCIBE. Análisis forense, OSINT y ciberinteligencia. Disponible para prácticas en ciberseguridad.">
+<meta name="description" content="Adrián Sánchez González, estudiante de Ingeniería Informática (UVa) y cibercooperante de INCIBE. Análisis forense, OSINT, hacking ofensivo y riesgos híbridos. Disponible para prácticas en ciberseguridad.">
 <meta name="theme-color" content="#0d0e12">
 <meta property="og:title" content="Adrián Sánchez González · Ciberseguridad">
 <meta property="og:description" content="Forense, OSINT y ciberinteligencia. Cibercooperante de INCIBE. Disponible para prácticas en ciberseguridad.">
@@ -271,8 +271,8 @@ footer{margin-top:120px;border-top:1px solid var(--line);padding:56px 0 28px}
       <span class="en">I follow the trail an <u>attack<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 50 4, 120 4, 197 11"/></svg></u> leaves.</span>
     </h1>
     <p class="lead rv">
-      <span class="es">Estudio Ingeniería Informática en la Universidad de Valladolid. Me gusta averiguar qué pasó, cómo entraron y qué dejaron atrás, y luego contarlo claro. Practico <b>análisis forense, OSINT</b> y algo de ofensivo, y doy charlas como <b>cibercooperante de INCIBE</b>.</span>
-      <span class="en">I study Computer Engineering at the University of Valladolid. I like working out what happened, how they got in and what they left behind, and then explaining it clearly. I practise <b>digital forensics, OSINT</b> and some offensive work, and I give talks as an <b>INCIBE cyber-volunteer</b>.</span>
+      <span class="es">Estudio Ingeniería Informática en la Universidad de Valladolid. Me gusta averiguar qué pasó, cómo entraron y qué dejaron atrás, y luego contarlo claro. Practico <b>análisis forense, OSINT</b> y también <b>hacking ofensivo</b>, y me interesan los <b>riesgos híbridos</b>: campañas dañinas que no son hackeos. Además, doy charlas como <b>cibercooperante de INCIBE</b>.</span>
+      <span class="en">I study Computer Engineering at the University of Valladolid. I like working out what happened, how they got in and what they left behind, and then explaining it clearly. I practise <b>digital forensics, OSINT</b> and <b>offensive hacking</b> too, and I'm interested in <b>hybrid threats</b>: harmful campaigns that aren't hacks. I also give talks as an <b>INCIBE cyber-volunteer</b>.</span>
     </p>
     <div class="acts rv">
       <a class="b dark" href="#proyectos"><span class="es">Ver proyectos</span><span class="en">See projects</span> ↓</a>
@@ -288,7 +288,7 @@ footer{margin-top:120px;border-top:1px solid var(--line);padding:56px 0 28px}
       <ul class="fl">
         <li><span><span class="es">Nombre</span><span class="en">Name</span></span><span class="rd" tabindex="0">Adrián Sánchez González</span></li>
         <li><span><span class="es">Formación</span><span class="en">Education</span></span><span class="rd" tabindex="0"><span class="es">Ing. Informática · UVa</span><span class="en">Computer Eng. · UVa</span></span></li>
-        <li><span><span class="es">Especialidad</span><span class="en">Focus</span></span><span class="rd" tabindex="0"><span class="es">Forense · OSINT · Ciberinteligencia</span><span class="en">Forensics · OSINT · Cyber intel</span></span></li>
+        <li><span><span class="es">Especialidad</span><span class="en">Focus</span></span><span class="rd" tabindex="0"><span class="es">Forense · OSINT · Ofensivo · Riesgos híbridos</span><span class="en">Forensics · OSINT · Offensive · Hybrid threats</span></span></li>
         <li><span><span class="es">Colabora</span><span class="en">Volunteers</span></span><span class="rd" tabindex="0"><span class="es">INCIBE, como cibercooperante</span><span class="en">INCIBE, cyber-volunteer</span></span></li>
         <li><span><span class="es">Entrena en</span><span class="en">Trains on</span></span><span class="rd" tabindex="0">Hack The Box</span></li>
         <li><span><span class="es">Estado</span><span class="en">Status</span></span><span class="rd" tabindex="0"><span class="es">Busca prácticas</span><span class="en">Looking for an internship</span></span></li>
@@ -517,7 +517,7 @@ var C={
   '<span class="k">github  </span> <a href="https://github.com/ADRIAN4BITS" target="_blank" rel="noopener">github.com/ADRIAN4BITS</a>',
   '<span class="k">'+(e?'studies ':'estudios')+'</span> '+(e?'Computer Engineering · University of Valladolid':'Ing. Informática · Universidad de Valladolid'),
   '<span class="k">'+(e?'status  ':'estado  ')+'</span> <span class="g">● '+(e?'available for an internship':'disponible para prácticas')+'</span>'].join('\n')},
- whoami:function(){return lang()==='en'?'Adrián Sánchez González. Computer Engineering student and INCIBE cyber-volunteer.\nForensics, OSINT and cyber intelligence.':'Adrián Sánchez González. Estudiante de Ingeniería Informática y cibercooperante de INCIBE.\nForense, OSINT y ciberinteligencia.'},
+ whoami:function(){return lang()==='en'?'Adrián Sánchez González. Computer Engineering student and INCIBE cyber-volunteer.\nForensics, OSINT, offensive hacking and hybrid threats.':'Adrián Sánchez González. Estudiante de Ingeniería Informática y cibercooperante de INCIBE.\nForense, OSINT, hacking ofensivo y riesgos híbridos.'},
  help:function(){return lang()==='en'?'contact   how to reach me\nwhoami    who I am\nprojects  go to projects\nclear     clear the screen\n<span class="k">(if you work in HR, try one starting with sudo)</span>':'contact   cómo contactarme\nwhoami    quién soy\nprojects  ir a los proyectos\nclear     limpiar la pantalla\n<span class="k">(si eres de RR. HH., prueba uno que empiece por sudo)</span>'},
  projects:function(){setTimeout(function(){location.hash='#proyectos'},300);return lang()==='en'?'Opening projects…':'Abriendo proyectos…'},
  clear:function(){out.innerHTML='';return null}

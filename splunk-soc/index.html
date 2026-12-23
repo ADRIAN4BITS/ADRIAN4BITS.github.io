@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es" data-page="splunk-soc">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del log a la decisión: triaje de alertas con Splunk · Adrián Sánchez González</title>
+<meta name="description" content="Práctica de SOC con Splunk en un simulador: de la alerta a la decisión. Qué es un SIEM, consultas SPL, cómo distingo un falso de un verdadero positivo y qué límites tiene. Sin flags ni soluciones.">
+<meta name="theme-color" content="#0d0e12">
+<meta property="og:title" content="Del log a la decisión: triaje de alertas con Splunk">
+<meta property="og:description" content="Cómo investigo una alerta en un SIEM: consultas SPL, evidencias y justificación. Práctica en un simulador de SOC.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080d'/%3E%3Ccircle cx='30' cy='30' r='14' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Cpath d='M41 41l12 12' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--bg:#05080d;--surface:rgba(var(--fg),.035);--line:rgba(var(--fg),.09);--text:#e8eef6;--muted:#8fa0b5;--accent:#38bdf8;--atk:#ff4d6d;--ok:#3ddc97;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),radial-gradient(700px 500px at 0% 60%,color-mix(in srgb,var(--atk) 7%,transparent),transparent 60%)}
+a{color:var(--accent)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+main,header,footer,nav,section{position:relative;z-index:1}
+::selection{background:var(--accent);color:var(--ink,#04121b)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#flow{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 15%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 12px var(--accent)}
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}html.js .rv{opacity:1;transform:none}}
+
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(var(--bgrgb),.55);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-bottom-color:var(--line)}
+.nav .back{color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav .back b{color:var(--accent)}
+.nav ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .2s,background .2s}
+.nav a.l:hover{color:var(--text);background:var(--surface)}
+
+.hero{max-width:1000px;margin:0 auto;padding:clamp(48px,9vh,100px) 24px 40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.pills span{font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+h1{font-size:clamp(34px,6.2vw,66px);line-height:1.05;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),#b388ff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{max-width:680px;font-size:clamp(16px,2vw,19px);color:var(--muted);margin:0 0 26px}
+.lead b{color:var(--text);font-weight:600}
+.notice{display:flex;gap:14px;align-items:flex-start;max-width:700px;border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:12px;background:var(--surface);padding:14px 18px;font-size:14.5px;color:var(--muted)}
+.notice b{color:var(--text)}
+.notice i{font-style:normal;color:var(--ok);font-size:18px;line-height:1.4}
+
+section.s{max-width:1000px;margin:0 auto;padding:56px 24px}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;font-weight:600}
+.eyebrow::before{content:"// ";opacity:.6}
+h2.t{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+.sub{color:var(--muted);max-width:640px;margin:0 0 30px;font-size:17px}
+
+/* cadena de ataque */
+.chain{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 26px;position:relative}
+.node{position:relative;font:600 13px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 10px 14px;margin:0 9px;text-align:center;cursor:pointer;transition:all .3s;line-height:1.3}
+.node small{display:block;font:500 11px 'JetBrains Mono',monospace;opacity:.6;margin-bottom:6px}
+.node:not(:last-child)::after{content:"";position:absolute;right:-19px;top:50%;width:19px;height:2px;background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 8px);background-size:16px 2px;animation:dash 1s linear infinite;opacity:.6}
+@keyframes dash{to{background-position:16px 0}}
+.node:hover{color:var(--text);transform:translateY(-3px)}
+.node.on{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 0 0 1px var(--accent)}
+.node.on small{color:var(--accent);opacity:1}
+@media (max-width:800px){.chain{grid-template-columns:1fr;gap:18px}.node{margin:0}.node:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;width:2px;height:18px;background:repeating-linear-gradient(180deg,var(--muted) 0 4px,transparent 4px 8px)}}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.step{font:600 14px Inter,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 15px;cursor:pointer;transition:all .25s}
+.step span{font:500 12px 'JetBrains Mono',monospace;margin-right:7px;opacity:.6}
+.step:hover{color:var(--text);transform:translateY(-2px)}
+.step[aria-selected=true]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 10px 36px -14px var(--accent)}
+.detail{border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,var(--surface),transparent);padding:clamp(20px,4vw,34px);display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
+.detail h3{grid-column:1/-1;margin:0;font-size:clamp(20px,3vw,26px);letter-spacing:-.02em}
+.detail h3 span{color:var(--accent);font:500 14px 'JetBrains Mono',monospace;margin-right:10px}
+.detail h4{margin:0 0 6px;font:600 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.detail p{margin:0;color:var(--muted);font-size:15.5px}
+.detail .sig p{color:var(--text)}
+.detail>div{animation:fadeup .45s both}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:800px){.detail{grid-template-columns:1fr}}
+.pager{display:flex;justify-content:space-between;margin-top:14px}
+.pager button{font:500 14px 'JetBrains Mono',monospace;color:var(--accent);background:none;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:10px;padding:9px 16px;cursor:pointer;transition:background .2s}
+.pager button:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.pager button:disabled{opacity:.3;cursor:default}
+
+/* herramientas */
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tool{font:500 14px 'JetBrains Mono',monospace;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer;transition:all .2s}
+.tool:hover,.tool[aria-pressed=true]{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.tooltxt{min-height:3.2em;color:var(--muted);border-left:2px solid var(--accent);padding:2px 0 2px 16px;max-width:640px}
+
+/* habilidades */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .25s,transform .25s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card .n{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);margin:0 0 8px}
+.card h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* perfilado */
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 22px}
+.seg button{font:600 14px Inter,sans-serif;color:var(--muted);background:none;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;transition:all .2s}
+.seg button[aria-selected=true]{background:var(--accent);color:var(--ink,#04121b)}
+.pane[hidden]{display:none}
+.pane{animation:fadeup .4s both}
+.obs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.obs div{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;font-size:14.5px;color:var(--muted)}
+.obs b{display:block;color:var(--text);margin-bottom:4px;font-weight:600}
+.att{display:inline-block;font:500 11.5px 'JetBrains Mono',monospace;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:6px;padding:1px 7px;margin-top:8px}
+.prof{display:grid;gap:16px}
+.pf{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:6px 26px}
+.pf header{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
+.pf h3{margin:0;font-size:19px}
+.fit{font:600 12px 'JetBrains Mono',monospace;border-radius:999px;padding:4px 12px}
+.fit.a{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.fit.b{color:#ffd166;background:color-mix(in srgb,#ffd166 14%,transparent)}
+.fit.c{color:var(--muted);background:rgba(var(--fg),.06)}
+.pf h4{margin:10px 0 4px;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.pf p{margin:0;color:var(--muted);font-size:14.5px}
+@media (max-width:700px){.pf{grid-template-columns:1fr}}
+.limits{border:1px dashed color-mix(in srgb,#ffd166 55%,transparent);border-radius:16px;padding:22px;color:var(--muted)}
+.limits h3{margin:0 0 8px;color:var(--text);font-size:18px}
+.limits ul{margin:10px 0 0;padding-left:20px}
+.limits li{margin:4px 0}
+
+/* lecciones y cierre */
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.final{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,transparent),var(--surface));padding:clamp(24px,5vw,44px);color:var(--muted)}
+.final h3{color:var(--text);margin:0 0 10px;font-size:22px}
+.final ul{margin:10px 0 22px;padding-left:20px}
+.final li{margin:6px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--ink,#04121b);text-decoration:none;font:600 15px Inter,sans-serif;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 34px -8px var(--accent)}
+footer{max-width:1000px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.code{margin:0 0 14px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--fg),.04);font-size:14px;line-height:1.7;overflow-x:auto;white-space:pre-wrap;word-break:break-word;color:var(--text)}
+.code .k{color:var(--accent)}
+.grid.g2,.obs.o2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:700px){.grid.g2,.obs.o2{grid-template-columns:1fr}}
+</style>
+<style id="lt">html[data-theme=light]{--accent:#1f6888}</style>
+<link rel="stylesheet" href="../site.css">
+<script src="../i18n/splunk-soc.js"></script>
+<script src="../site.js" data-site></script>
+</head>
+<body>
+<div id="bar"></div>
+
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="back mono" href="../">← <b>Adrián Sánchez</b></a>
+  <ul>
+    <li><a class="l" href="#siem">Qué es un SIEM</a></li>
+    <li><a class="l" href="#metodo">Método</a></li>
+    <li><a class="l" href="#spl">Consultas SPL</a></li>
+    <li><a class="l" href="#decision">Falso o verdadero</a></li>
+    <li><a class="l" href="#limites">Límites</a></li>
+    <li><a class="l" href="#lecciones">Lecciones</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="pills mono rv"><span>TryHackMe</span><span>SOC Simulator</span><span>Splunk · SPL</span><span>Blue team</span></div>
+  <h1 class="rv">Del <em>log</em> a la decisión: triaje de alertas con Splunk</h1>
+  <p class="lead rv">Práctica en un simulador de SOC: asignar alertas de una cola, investigarlas en Splunk con consultas SPL y decidir, <b>con evidencias</b>, si son falsos o verdaderos positivos. Aquí documento <b>cómo trabajo</b>, no la solución.</p>
+  <div class="notice rv"><i>✔</i><div><b>Alcance.</b> Es un entorno de entrenamiento, no un SOC en producción. No incluyo flags, respuestas del escenario ni capturas con datos del laboratorio: solo el método, trasladable a cualquier alerta similar.</div></div>
+</header>
+
+<section class="s" id="siem">
+  <p class="eyebrow mono rv">Qué es un SIEM</p>
+  <h2 class="t rv">Todos los logs en un sitio,<br>y alguien que decide.</h2>
+  <p class="sub rv">Un SIEM recoge los registros de correo, equipos, DNS y servidores, los guarda juntos y lanza alertas cuando una regla detecta algo raro. Pulsa cada paso del recorrido.</p>
+  <div class="chain rv" id="chain" role="group" aria-label="Recorrido de un log hasta la decisión">
+    <button class="node" data-i="0" type="button" aria-pressed="false"><small>01</small>Fuentes</button>
+    <button class="node" data-i="1" type="button" aria-pressed="false"><small>02</small>Centralizar y buscar</button>
+    <button class="node" data-i="2" type="button" aria-pressed="false"><small>03</small>Alertas</button>
+    <button class="node" data-i="3" type="button" aria-pressed="false"><small>04</small>Decisión</button>
+  </div>
+  <div class="detail rv" id="detail" aria-live="polite"></div>
+  <div class="pager rv"><button id="prev" type="button">← paso anterior</button><button id="next" type="button">siguiente paso →</button></div>
+</section>
+
+<section class="s" id="metodo">
+  <p class="eyebrow mono rv">Método de triaje</p>
+  <h2 class="t rv">Cuatro preguntas<br>para cada alerta.</h2>
+  <p class="sub rv">El orden es siempre el mismo. Lo que cambia es la fuente de datos: correo, procesos o red.</p>
+  <div class="grid g2" id="method"></div>
+</section>
+
+<section class="s" id="spl">
+  <p class="eyebrow mono rv">Consultas SPL</p>
+  <h2 class="t rv">Filtrar, encadenar<br>y elegir columnas.</h2>
+  <p class="sub rv">SPL es el lenguaje de Splunk: se filtran eventos y se encadenan pasos con una barra vertical. Pulsa una consulta para ver cómo la uso. Los nombres son genéricos.</p>
+  <div class="tools rv" id="tools" role="group" aria-label="Consultas SPL que uso"></div>
+  <pre class="code mono rv" id="code" data-noi18n></pre>
+  <p class="tooltxt rv" id="tooltxt"></p>
+</section>
+
+<section class="s" id="decision">
+  <p class="eyebrow mono rv">Falso o verdadero positivo</p>
+  <h2 class="t rv">Cómo decido<br>qué es real.</h2>
+  <p class="sub rv">No hay una fórmula. Comparo lo que veo con lo que sería normal y busco señales de malicia y de impacto.</p>
+  <div class="seg rv" role="tablist" aria-label="Criterios de decisión" id="seg">
+    <button role="tab" aria-selected="true" data-p="normal">Señales de normalidad</button>
+    <button role="tab" aria-selected="false" data-p="malicia">Señales de malicia</button>
+    <button role="tab" aria-selected="false" data-p="duda">Cuando dudo</button>
+  </div>
+  <div class="pane" id="pane-normal">
+    <div class="obs o2">
+      <div><b>Causa legítima clara</b>Se explica por una función normal del sistema, como el servicio de actualización de Windows.</div>
+      <div><b>Proceso, padre y ruta correctos</b>El nombre, el proceso que lo lanza y su ubicación coinciden con lo esperado.</div>
+      <div><b>Sin adjuntos ni enlaces</b>Un correo no solicitado sin carga ni petición de datos es molesto, pero no es un ataque dirigido.</div>
+      <div><b>Sin interacción posterior</b>Nadie respondió, nadie hizo clic y no hay procesos hijos ni conexiones asociadas.</div>
+    </div>
+  </div>
+  <div class="pane" id="pane-malicia" hidden>
+    <div class="obs">
+      <div><b>Adjuntos ejecutables o scripts</b>Scripts o ejecutables enviados por correo, sobre todo si invitan a ejecutarlos.</div>
+      <div><b>Relación padre-hijo anómala</b>Un documento de ofimática o un cliente de correo lanzando una consola de comandos.</div>
+      <div><b>Ruta o nombre sospechoso</b>Un programa legítimo ejecutándose desde una carpeta temporal o de usuario.</div>
+      <div><b>Conexiones o DNS raros</b>Comunicación con dominios o direcciones IP desconocidos justo después de una ejecución.</div>
+      <div><b>Petición de datos o urgencia</b>Correos que piden credenciales o datos bancarios, o que presionan para actuar rápido.</div>
+    </div>
+  </div>
+  <div class="pane" id="pane-duda" hidden>
+    <div class="limits">
+      <h3>Si no puedo justificarlo, no cierro</h3>
+      <p>Cerrar como falso positivo algo que solo «parece normal» es el error típico del principiante. Necesito poder explicar por qué es normal, con evidencias. Si no puedo, sigo investigando o escalo a un compañero con más experiencia.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="habilidades">
+  <p class="eyebrow mono rv">Habilidades demostradas</p>
+  <h2 class="t rv">Lo que esto demuestra,<br>en diez segundos.</h2>
+  <div class="grid" id="skills"></div>
+</section>
+
+<section class="s" id="limites">
+  <p class="eyebrow mono rv">Límites</p>
+  <h2 class="t rv">Qué es esto,<br>y qué no.</h2>
+  <div class="limits rv">
+      <h3>Entrenamiento, no producción</h3>
+      <p>Es una primera toma de contacto con un SIEM en un entorno guiado. Esto es lo que sé hacer y lo que me falta:</p>
+      <ul>
+        <li>Sé buscar, filtrar y razonar sobre alertas de correo y de procesos con Splunk.</li>
+        <li>No he trabajado con volúmenes reales de datos, con varios índices ni con herramientas como un EDR o un sistema de tickets.</li>
+        <li>No he escrito reglas de detección propias: solo he propuesto ajustes.</li>
+        <li>Los nombres de campos y los índices cambian en cada empresa, así que tendría que adaptarme a cada entorno.</li>
+      </ul>
+  </div>
+</section>
+
+<section class="s" id="lecciones">
+  <p class="eyebrow mono rv">Lecciones</p>
+  <h2 class="t rv">Lo que me llevo<br>como defensor.</h2>
+  <div class="grid g2" id="lessons"></div>
+</section>
+
+<section class="s">
+  <div class="final rv">
+    <h3>¿Quieres ver el resto de mi trabajo?</h3>
+    <p>Este análisis es una parte de lo que hago: también practico ofensiva, OSINT y ciberinteligencia, y doy charlas como cibercooperante de INCIBE. Busco prácticas en ciberseguridad.</p>
+    <a class="btn" href="../">Volver al portfolio →</a>
+  </div>
+</section>
+<footer class="mono"><span>© 2026 Adrián Sánchez González</span><span>Contenido de aprendizaje · sin flags ni soluciones</span></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+/* progreso, nav y aparición */
+var bar=$('#bar'),nav=$('#nav');
+function onScroll(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')';nav.classList.toggle('sc',h.scrollTop>10)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1}):null;
+function reveal(el,i){if(io){el.style.transitionDelay=((i||0)%4)*60+'ms';io.observe(el)}else el.classList.add('in')}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+/* recorrido del SIEM */
+var P=[{"t": "Fuentes de logs", "a": "Cada sistema escribe un registro de lo que ocurre: un correo recibido, un proceso lanzado, una consulta DNS.", "b": "Todavía nada: son datos sueltos, repartidos entre sistemas distintos.", "c": "Correo: remitente, destinatario, asunto y adjunto. Sysmon en Windows: proceso, proceso padre y línea de comandos."}, {"t": "Centralizar y buscar", "a": "Splunk recibe los logs, los guarda como eventos con campos y permite preguntarles con SPL.", "b": "Una caja de búsqueda sobre todos los datos y la lista de campos disponibles: remitente, host, proceso, hora.", "c": "Cada evento se parece a una fila y cada campo a una columna, pero los campos se extraen al buscar."}, {"t": "Reglas y alertas", "a": "Las reglas de detección vigilan los eventos. Cuando una coincide, genera una alerta con la regla, el host, el usuario y la hora.", "b": "Una cola de alertas con gravedad y tipo. Cada alerta es solo una sospecha automática.", "c": "Una regla puede saltar por un dominio de correo poco habitual o por una relación inusual entre procesos, aunque la actividad sea legítima."}, {"t": "Decisión del analista", "a": "El analista asigna la alerta, la contrasta con los logs y decide si es un falso o un verdadero positivo.", "b": "Las evidencias: si hubo interacción, ejecución o conexiones posteriores.", "c": "Se cierra con una justificación escrita o se escala con un informe del caso."}],LB=["Qué hace", "Qué ve el analista", "Ejemplo"];
+var cur=0,det=$('#detail'),nodes=$$('.node'),prev=$('#prev'),next=$('#next');
+function go(i){
+  cur=Math.max(0,Math.min(P.length-1,i));var p=P[cur];
+  nodes.forEach(function(n,k){n.classList.toggle('on',k===cur);n.setAttribute('aria-pressed',k===cur?'true':'false')});
+  det.innerHTML='<h3><span>Paso 0'+(cur+1)+'</span>'+esc(p.t)+'</h3><div><h4>'+LB[0]+'</h4><p>'+esc(p.a)+'</p></div><div><h4>'+LB[1]+'</h4><p>'+esc(p.b)+'</p></div><div class="sig"><h4>'+LB[2]+'</h4><p>'+esc(p.c)+'</p></div>';
+  prev.disabled=cur===0;next.disabled=cur===P.length-1;
+}
+nodes.forEach(function(n,k){n.addEventListener('click',function(){go(k)})});
+prev.addEventListener('click',function(){go(cur-1)});next.addEventListener('click',function(){go(cur+1)});
+go(0);
+
+/* consultas SPL */
+var T=[["Correos de una fuente", "index=* datasource=email\n| table _time direction sender recipient subject attachment", "Lista los correos con las columnas que importan: sentido (entrante, saliente o interno), remitente, destinatario, asunto y adjunto."], ["Todo lo de un dominio", "index=* datasource=email (sender=\"*dominio.ejemplo\" OR recipient=\"*dominio.ejemplo\")\n| table _time direction sender recipient subject content", "Busca el tráfico de correo con un dominio en ambos sentidos, para ver si alguien respondió o interactuó con él."], ["Seguir un proceso", "index=* process.name=\"proceso.exe\"\n| table _time host.name process.parent.name process.command_line process.working_directory", "Comprueba desde qué ruta y con qué proceso padre se ejecutó, y si hay otras copias en sitios extraños."], ["Buscar procesos hijos", "index=* host.name=\"equipo\" process.parent.pid=1234\n| table _time process.name process.command_line", "Busca qué lanzó un proceso concreto en un equipo. Sin resultados, no hubo actividad posterior."]];
+var tl=$('#tools'),tt=$('#tooltxt'),cd=$('#code');
+function pick(i,b){$$('.tool').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');cd.textContent=T[i][1];tt.textContent=T[i][2]}
+T.forEach(function(t,i){var b=document.createElement('button');b.className='tool';b.type='button';b.setAttribute('aria-pressed','false');b.textContent=t[0];b.addEventListener('click',function(){pick(i,b)});tl.appendChild(b)});
+pick(0,$('.tool'));
+
+/* tarjetas */
+function cards(host,data){var g=$(host);data.forEach(function(d,i){var c=document.createElement('article');c.className='card rv';c.innerHTML='<p class="n mono">0'+(i+1)+'</p><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p>';c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});g.appendChild(c);reveal(c,i)})}
+cards('#method',[["¿Qué dice la alerta?", "Leo la regla, el host, el usuario, la hora y la fuente de datos. La alerta es una sospecha, no un hecho."], ["¿Qué dicen los logs?", "Busco en Splunk todo lo relacionado: remitente o dominio, host, proceso padre, ruta y línea de comandos."], ["¿Hubo impacto?", "Miro si alguien respondió, hizo clic o ejecutó algo, y si hay conexiones o procesos hijos después. Sin impacto, el riesgo baja mucho."], ["¿Puedo justificarlo?", "Clasifico como falso o verdadero positivo y lo dejo por escrito con las evidencias. Si no puedo justificarlo, sigo investigando o escalo."]]);cards('#skills',[["Manejo de Splunk y SPL", "Búsquedas con filtros y tablas, lectura de campos y rastreo de actividad relacionada entre eventos."], ["Análisis de correo", "Lectura de remitente, dominio, sentido, adjuntos y contenido para valorar intentos de phishing y spam."], ["Procesos en Windows", "Interpretación de eventos de Sysmon: proceso, proceso padre, ruta y línea de comandos."], ["Razonamiento con evidencias", "Separar lo comprobado de lo supuesto antes de clasificar una alerta."], ["Informes de caso", "Justificación escrita de cada decisión, con hora, entidades implicadas y recomendaciones."], ["Ajuste de reglas", "Propuestas de mejora para reglas que generan ruido, con el fin de reducir los falsos positivos."]]);cards('#lessons',[["Una alerta es una sospecha", "Lo que decide si es real son las evidencias en los logs, no el aviso de la regla."], ["La mayoría son falsos positivos", "El reto está en descartarlas rápido sin dejar pasar la que importa."], ["Documentar es parte del trabajo", "Una decisión sin justificación no sirve: otro analista tiene que poder repetirla."], ["Una regla ruidosa también se arregla", "Cada falso positivo es información para ajustar la regla y que no vuelva a saltar."]]);
+
+/* pestañas de decisión */
+$$('#seg button').forEach(function(b){b.addEventListener('click',function(){
+  $$('#seg button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+  ['normal','malicia','duda'].forEach(function(k){$('#pane-'+k).hidden=k!==b.dataset.p});
+})});
+$$('.rv').forEach(function(el,i){reveal(el,i)});
+})();
+</script>
+</body>
+</html>

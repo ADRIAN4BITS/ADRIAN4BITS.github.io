@@ -536,6 +536,7 @@ var X=[
  {s:'talent4cyber',c:'seg',t:['Talent4Cyber, hackathon del MCCE','Talent4Cyber, MCCE hackathon'],k:['Ciberdefensa en equipo','Team cyber defence'],st:'Cripto · Forense'},
  {s:'dark-web',c:'seg',t:['La dark web, sin leyendas urbanas','The dark web, minus the myths'],k:['Divulgación','Outreach'],st:'Tor · I2P'},
  {s:'tails-privacidad',c:'seg',t:['Tails: privacidad con criterio','Tails: privacy with judgement'],k:['Privacidad · OPSEC','Privacy · OPSEC'],st:'Tails · Tor'},
+ {s:'splunk-soc',c:'seg',t:['Del log a la decisión con Splunk','From log to decision with Splunk'],k:['Blue team · SOC','Blue team · SOC'],st:'Splunk · SPL'},
  {s:'splitweb',c:'dev',t:['SplitWeb, gastos compartidos','SplitWeb, shared expenses'],k:['Desarrollo web · con demo','Web development · with demo'],st:'PHP · MySQL'},
  {s:'trafico',c:'dev',t:['Una ciudad que detecta sus atascos','A city that spots its own jams'],k:['Sistemas distribuidos','Distributed systems'],st:'Simulación'},
  {s:'checkin-viajeros',c:'dev',t:['Check-in digital de viajeros','Digital guest check-in'],k:['Diseño · no en producción','Design · not in production'],st:'Java · RGPD'},
@@ -630,7 +631,7 @@ rds.forEach(function(r){
 $('#reveal').addEventListener('click',function(){rds.forEach(function(r,i){setTimeout(function(){open(r)},reduced?0:i*140)})});
 
 /* ---------- habilidades ---------- */
-var T1=['Autopsy','Wireshark','PhotoRec','SQLite','OpenSSL','ilspycmd','Hack The Box','Tor','Tails'];
+var T1=['Autopsy','Wireshark','PhotoRec','SQLite','OpenSSL','ilspycmd','Hack The Box','Splunk','TryHackMe','Tor','Tails'];
 var T2=['Python','Java','PHP','MySQL','jQuery','Git','Linux'];
 var dup=function(a){return a.concat(a,a,a).map(function(x){return '<li>'+x+'</li>'}).join('')};
 $('#mq1').innerHTML=dup(T1);$('#mq2').innerHTML=dup(T2);
